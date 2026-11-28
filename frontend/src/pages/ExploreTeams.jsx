@@ -1,9 +1,11 @@
 
 import { useState } from 'react'
 import { Link } from 'react-router-dom';
+import { useFavourites } from '../context/FavouriteContext';
 
 function ExploreTeams() {
-
+  
+  const { toggleFavourite, isFavourite } = useFavourites();
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState('All')
   const [budget, setBudget] = useState('All')
@@ -80,9 +82,10 @@ function ExploreTeams() {
         </a>
 
         <div className="explore-nav-links">
-          <a href="/">Home</a>
-          <a href="/explore-teams">Explore Teams</a>
-          <a href="/login">Login</a>
+          <Link to="/">Home</Link>
+          <Link to="/explore-teams">Explore Teams</Link>
+          <Link to="/favourite-teams">♥ Favourites</Link>
+          <Link to="/login">Login</Link>
         </div>
       </nav>
 
@@ -158,6 +161,15 @@ function ExploreTeams() {
 
               <div className="team-card-image">
                 <img src={team.image} alt={team.name} />
+
+                <button
+                className={`favourite-toggle ${isFavourite(team.id) ? 'active' : ''}`}
+                onClick={() => toggleFavourite(team)}
+                type="button"
+                title="Add or remove favourite"
+              >
+                {isFavourite(team.id) ? '♥' : '♡'}
+              </button>
               </div>
 
               <div className="team-card-content">
