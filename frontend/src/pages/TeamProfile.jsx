@@ -1,5 +1,6 @@
-
+import './TeamProfile.css';
 import { useParams, Link } from 'react-router-dom';
+import { useState } from 'react';
 
 const teams = [
   {
@@ -58,6 +59,7 @@ const teams = [
 
 function TeamProfile() {
   const { id } = useParams();
+  const [showEnquiry, setShowEnquiry] = useState(false);
   const team = teams.find((item) => item.id === Number(id));
 
   if (!team) {
@@ -102,9 +104,55 @@ function TeamProfile() {
           <p><strong>Experience:</strong> {team.experience}</p>
           <p><strong>Rating:</strong> ⭐ {team.rating}/5</p>
           <p><strong>Starting Price:</strong> {team.price}</p>
-          <button>Send Enquiry</button>
+          <button onClick={() => setShowEnquiry(true)}>Send Enquiry</button>
         </aside>
-      </section>
+            </section>
+
+      {showEnquiry && (
+        <div className="enquiry-overlay">
+          <div className="enquiry-modal">
+            <button
+              className="enquiry-close"
+              onClick={() => setShowEnquiry(false)}
+            >
+              ×
+            </button>
+
+            <h2>Send Booking Enquiry</h2>
+            <p>Contact {team.name} about your special event.</p>
+
+            <form>
+              <label>Event Type</label>
+              <select required>
+                <option value="">Select Event</option>
+                <option>Wedding</option>
+                <option>Engagement</option>
+                <option>Reception</option>
+                <option>Birthday</option>
+                <option>Other</option>
+              </select>
+
+              <label>Event Date</label>
+              <input type="date" required />
+
+              <label>Event Location</label>
+              <input type="text" placeholder="Enter event location" required />
+
+              <label>Expected Number of Guests</label>
+              <input type="number" min="1" placeholder="Number of guests" required />
+
+              <label>Your Budget (₹)</label>
+              <input type="number" min="1" placeholder="Enter your budget" required />
+
+              <label>Additional Requirements</label>
+              <textarea placeholder="Tell the team more about your event..." />
+
+              <button type="submit">Submit Enquiry</button>
+            </form>
+          </div>
+        </div>
+      )}
+
     </div>
   );
 }

@@ -1,0 +1,279 @@
+.team-reviews-page {
+  min-height: 100vh;
+  background: #f8f5f0;
+  color: #49413c;
+}
+
+.team-reviews-navbar {
+  min-height: 75px;
+  padding: 0 7%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #fff;
+  border-bottom: 1px solid #eee5df;
+}
+
+.team-reviews-navbar h2 {
+  font-family: Georgia, serif;
+  font-size: 23px;
+  letter-spacing: 1px;
+}
+
+.team-reviews-navbar h2 span {
+  color: #a98276;
+}
+
+.team-reviews-navbar div {
+  display: flex;
+  gap: 28px;
+}
+
+.team-reviews-navbar a {
+  color: #746961;
+  text-decoration: none;
+  font-size: 14px;
+}
+
+.team-reviews-navbar a:hover {
+  color: #a98276;
+}
+
+.team-reviews-main {
+  max-width: 1100px;
+  margin: auto;
+  padding: 45px 25px 70px;
+}
+
+.team-reviews-heading {
+  margin-bottom: 30px;
+}
+
+.team-reviews-heading > p {
+  color: #a98276;
+  font-size: 11px;
+  letter-spacing: 2px;
+  font-weight: 600;
+}
+
+.team-reviews-heading h1 {
+  font-family: Georgia, serif;
+  font-size: 34px;
+  font-weight: 500;
+  margin: 10px 0;
+}
+
+.team-reviews-heading span {
+  color: #857a72;
+  font-size: 14px;
+}
+
+.reviews-summary {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  gap: 40px;
+  align-items: center;
+  padding: 30px;
+  background: #fff;
+  border: 1px solid #eee5df;
+  border-radius: 12px;
+  margin-bottom: 35px;
+}
+
+.overall-rating {
+  text-align: center;
+  padding: 15px;
+  border-right: 1px solid #eee5df;
+}
+
+.overall-rating h2 {
+  font-family: Georgia, serif;
+  font-size: 55px;
+  font-weight: 500;
+  margin: 0;
+}
+
+.rating-stars {
+  color: #c69b55;
+  font-size: 21px;
+  letter-spacing: 3px;
+  margin: 8px 0;
+}
+
+.overall-rating p {
+  color: #948980;
+  font-size: 12px;
+}
+
+.rating-breakdown {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.rating-row {
+  display: grid;
+  grid-template-columns: 55px 1fr 25px;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+  color: #746961;
+}
+
+.rating-bar {
+  height: 9px;
+  background: #f0e9e3;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.rating-bar-fill {
+  height: 100%;
+  background: #c69b55;
+  border-radius: 10px;
+  transition: width 0.3s;
+}
+
+.reviews-list-section {
+  padding: 28px;
+  background: #fff;
+  border: 1px solid #eee5df;
+  border-radius: 12px;
+}
+
+.reviews-list-section > h2 {
+  font-family: Georgia, serif;
+  font-size: 23px;
+  font-weight: 500;
+  margin: 0 0 22px;
+}
+
+.team-reviews-list {
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+}
+
+.team-review-card {
+  padding: 22px;
+  background: #fdfbf8;
+  border: 1px solid #eee5df;
+  border-radius: 9px;
+}
+
+.review-card-top {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin-bottom: 15px;
+}
+
+.review-client-avatar {
+  width: 42px;
+  height: 42px;
+  min-width: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #eadbd3;
+  color: #89695f;
+  font-family: Georgia, serif;
+  font-size: 19px;
+}
+
+.review-client-info {
+  flex: 1;
+}
+
+.review-client-info h3 {
+  font-size: 14px;
+  margin: 0 0 5px;
+}
+
+.review-client-info span {
+  color: #948980;
+  font-size: 11px;
+}
+
+.review-rating {
+  color: #c69b55;
+  font-size: 16px;
+  letter-spacing: 2px;
+  white-space: nowrap;
+}
+
+.review-rating span {
+  color: #746961;
+  font-size: 11px;
+  letter-spacing: 0;
+  margin-left: 5px;
+}
+
+.review-event {
+  display: inline-block;
+  padding: 5px 10px;
+  background: #f2e8e3;
+  color: #9b7165;
+  border-radius: 20px;
+  font-size: 10px;
+}
+
+.review-comment {
+  color: #746961;
+  font-size: 13px;
+  line-height: 1.7;
+  margin: 13px 0 0;
+}
+
+@media (max-width: 700px) {
+  .reviews-summary {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .overall-rating {
+    border-right: none;
+    border-bottom: 1px solid #eee5df;
+    padding-bottom: 25px;
+  }
+
+  .team-reviews-main {
+    padding: 30px 15px 50px;
+  }
+}
+
+@media (max-width: 520px) {
+  .team-reviews-navbar {
+    padding: 0 15px;
+  }
+
+  .team-reviews-navbar div {
+    gap: 12px;
+  }
+
+  .team-reviews-navbar a {
+    font-size: 11px;
+  }
+
+  .team-reviews-heading h1 {
+    font-size: 28px;
+  }
+
+  .reviews-summary,
+  .reviews-list-section {
+    padding: 20px;
+  }
+
+  .team-review-card {
+    padding: 16px;
+  }
+
+  .review-card-top {
+    flex-wrap: wrap;
+  }
+
+  .review-rating {
+    margin-left: auto;
+  }
+}

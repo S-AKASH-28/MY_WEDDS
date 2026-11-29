@@ -13,7 +13,7 @@ function Home() {
 
         <div className="nav-links">
           <a href="/">Home</a>
-          <a href="/explore">Explore Teams</a>
+          <a href="/explore-teams">Explore Teams</a>
           <a href="#services">Services</a>
           <a href="#about">About Us</a>
         </div>
@@ -47,7 +47,7 @@ function Home() {
           </p>
 
           <div className="hero-buttons">
-            <a href="/explore" className="explore-btn">
+            <a href="/explore-teams" className="explore-btn">
               Explore Event Teams
             </a>
 

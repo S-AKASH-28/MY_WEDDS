@@ -29,13 +29,13 @@ function ClientDashboard() {
             Favourite Teams
           </Link>
 
-          <Link to="/client-dashboard">
+          <Link to="/messages">
             Messages
           </Link>
         </nav>
 
         <div className="sidebar-bottom">
-          <Link to="/client-dashboard">My Profile</Link>
+          <Link to="/my-profile">My Profile</Link>
           <Link to="/login">Logout</Link>
         </div>
       </aside>

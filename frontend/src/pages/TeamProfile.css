@@ -1,0 +1,355 @@
+
+/* TEAM PROFILE PAGE */
+
+.team-profile-page {
+  min-height: 100vh;
+  background: #f8f5f0;
+  color: #49413c;
+  font-family: Arial, sans-serif;
+}
+
+/* NAVBAR */
+
+.profile-navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 22px 8%;
+  background: #fdfbf8;
+  border-bottom: 1px solid #eee5df;
+}
+
+.profile-navbar h2 {
+  font-family: Georgia, serif;
+  font-size: 29px;
+  margin: 0;
+  color: #49413c;
+}
+
+.profile-navbar div {
+  display: flex;
+  gap: 32px;
+}
+
+.profile-navbar a {
+  text-decoration: none;
+  color: #49413c;
+  font-size: 15px;
+  transition: color 0.3s ease;
+}
+
+.profile-navbar a:hover {
+  color: #a98276;
+}
+
+/* TEAM HEADER */
+
+.profile-header {
+  padding: 65px 8%;
+  background: linear-gradient(120deg, #eee5df, #f8f5f0);
+}
+
+.profile-category {
+  color: #a98276;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.profile-header h1 {
+  font-family: Georgia, serif;
+  font-size: clamp(36px, 5vw, 54px);
+  font-weight: normal;
+  margin: 12px 0;
+}
+
+.profile-header p {
+  color: #746961;
+  margin: 12px 0;
+}
+
+.profile-header h2 {
+  font-family: Georgia, serif;
+  font-size: 25px;
+  margin-top: 22px;
+}
+
+/* MAIN CONTENT */
+
+.profile-content {
+  display: grid;
+  grid-template-columns: 1.7fr 1fr;
+  gap: 35px;
+  padding: 55px 8%;
+  align-items: start;
+}
+
+.profile-about,
+.profile-details {
+  background: #fdfbf8;
+  padding: 32px;
+  border-radius: 12px;
+  border: 1px solid #eee5df;
+  box-shadow: 0 5px 20px rgba(73, 65, 60, 0.04);
+}
+
+.profile-about h2,
+.profile-details h3 {
+  font-family: Georgia, serif;
+  font-weight: normal;
+  color: #49413c;
+  margin-top: 0;
+  margin-bottom: 18px;
+}
+
+.profile-about h2:not(:first-child) {
+  margin-top: 35px;
+}
+
+.profile-about p {
+  color: #746961;
+  line-height: 1.9;
+  font-size: 15px;
+}
+
+.profile-about ul {
+  padding-left: 20px;
+  color: #746961;
+  line-height: 2.2;
+}
+
+.profile-details p {
+  font-size: 14px;
+  color: #746961;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #eee5df;
+  line-height: 1.6;
+}
+
+.profile-details strong {
+  color: #49413c;
+}
+
+/* ENQUIRY BUTTON */
+
+.profile-details button {
+  width: 100%;
+  padding: 15px;
+  margin-top: 15px;
+  background: #a98276;
+  color: white;
+  border: none;
+  border-radius: 7px;
+  font-size: 15px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.profile-details button:hover {
+  background: #89695f;
+  box-shadow: 0 5px 18px rgba(169, 130, 118, 0.25);
+  transform: translateY(-2px);
+}
+
+
+/* ENQUIRY MODAL */
+
+.enquiry-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(52, 43, 38, 0.58);
+  backdrop-filter: blur(5px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  z-index: 1000;
+  animation: enquiryFade 0.3s ease;
+}
+
+.enquiry-modal {
+  position: relative;
+  background: #fdfbf8;
+  width: 100%;
+  max-width: 540px;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 38px;
+  border-radius: 18px;
+  border: 1px solid #eee5df;
+  box-shadow: 0 25px 80px rgba(45, 38, 34, 0.2);
+  animation: enquirySlide 0.35s ease;
+}
+
+.enquiry-modal h2 {
+  font-family: Georgia, serif;
+  font-size: 29px;
+  font-weight: normal;
+  color: #49413c;
+  margin: 0 35px 10px 0;
+}
+
+.enquiry-modal > p {
+  color: #8a7c73;
+  font-size: 14px;
+  line-height: 1.7;
+  margin-bottom: 25px;
+}
+
+.enquiry-close {
+  position: absolute;
+  top: 20px;
+  right: 22px;
+  width: 35px;
+  height: 35px;
+  border: none;
+  border-radius: 50%;
+  background: #f2ece6;
+  color: #746961;
+  font-size: 23px;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.enquiry-close:hover {
+  background: #a98276;
+  color: white;
+  transform: rotate(90deg);
+}
+
+.enquiry-modal form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.enquiry-modal label {
+  color: #49413c;
+  font-size: 13px;
+  font-weight: 600;
+  margin-top: 9px;
+}
+
+.enquiry-modal input,
+.enquiry-modal select,
+.enquiry-modal textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 13px 14px;
+  border: 1px solid #e8ded6;
+  border-radius: 8px;
+  background: #fff;
+  color: #49413c;
+  font-family: inherit;
+  font-size: 14px;
+  outline: none;
+  transition: all 0.25s ease;
+}
+
+.enquiry-modal input:focus,
+.enquiry-modal select:focus,
+.enquiry-modal textarea:focus {
+  border-color: #a98276;
+  box-shadow: 0 0 0 3px rgba(169, 130, 118, 0.12);
+}
+
+.enquiry-modal input::placeholder,
+.enquiry-modal textarea::placeholder {
+  color: #b3a69d;
+}
+
+.enquiry-modal textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+
+.enquiry-modal form button[type="submit"] {
+  margin-top: 18px;
+  padding: 15px;
+  background: #a98276;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.enquiry-modal form button[type="submit"]:hover {
+  background: #89695f;
+  box-shadow: 0 7px 20px rgba(169, 130, 118, 0.25);
+  transform: translateY(-2px);
+}
+
+@keyframes enquiryFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes enquirySlide {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 600px) {
+  .enquiry-modal {
+    padding: 28px 21px;
+    border-radius: 14px;
+  }
+
+  .enquiry-modal h2 {
+    font-size: 25px;
+  }
+}
+
+
+/* RESPONSIVE */
+
+@media (max-width: 768px) {
+  .profile-navbar {
+    padding: 18px 5%;
+    flex-wrap: wrap;
+    gap: 15px;
+  }
+
+  .profile-navbar div {
+    gap: 15px;
+  }
+
+  .profile-header {
+    padding: 45px 6%;
+  }
+
+  .profile-content {
+    grid-template-columns: 1fr;
+    padding: 30px 6%;
+  }
+}
+
+@media (max-width: 480px) {
+  .profile-navbar h2 {
+    font-size: 23px;
+  }
+
+  .profile-navbar div {
+    gap: 12px;
+  }
+
+  .profile-navbar a {
+    font-size: 13px;
+  }
+
+  .profile-about,
+  .profile-details {
+    padding: 23px;
+  }
+}
