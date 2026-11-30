@@ -61,6 +61,37 @@ function TeamProfile() {
   const { id } = useParams();
   const [showEnquiry, setShowEnquiry] = useState(false);
   const team = teams.find((item) => item.id === Number(id));
+  const handleEnquirySubmit = (event) => {
+  event.preventDefault();
+
+  const formData = new FormData(event.currentTarget);
+
+  const newEnquiry = {
+    id: Date.now(),
+    teamId: team.id,
+    teamName: team.name,
+    eventType: formData.get('eventType'),
+    eventDate: formData.get('eventDate'),
+    eventLocation: formData.get('eventLocation'),
+    guests: formData.get('guests'),
+    budget: formData.get('budget'),
+    requirements: formData.get('requirements'),
+    status: 'Pending',
+    createdAt: new Date().toISOString(),
+  };
+
+  const existingRequests = JSON.parse(
+    localStorage.getItem('myWeddsBookingRequests') || '[]'
+  );
+
+  localStorage.setItem(
+    'myWeddsBookingRequests',
+    JSON.stringify([...existingRequests, newEnquiry])
+  );
+
+  setShowEnquiry(false);
+  alert('Your booking enquiry has been submitted successfully!');
+};
 
   if (!team) {
     return <h2>Team not found</h2>;
@@ -121,9 +152,9 @@ function TeamProfile() {
             <h2>Send Booking Enquiry</h2>
             <p>Contact {team.name} about your special event.</p>
 
-            <form>
+            <form onSubmit={handleEnquirySubmit}>
               <label>Event Type</label>
-              <select required>
+              <select name="eventType" required>
                 <option value="">Select Event</option>
                 <option>Wedding</option>
                 <option>Engagement</option>
@@ -133,19 +164,27 @@ function TeamProfile() {
               </select>
 
               <label>Event Date</label>
-              <input type="date" required />
+              <input type="date" name="eventDate" required />
 
               <label>Event Location</label>
-              <input type="text" placeholder="Enter event location" required />
+              <input type="text" name="eventLocation" placeholder="Enter event location" required />
 
               <label>Expected Number of Guests</label>
-              <input type="number" min="1" placeholder="Number of guests" required />
+              <input type="number" name="guests" min="1" placeholder="Number of guests" required />
 
               <label>Your Budget (₹)</label>
-              <input type="number" min="1" placeholder="Enter your budget" required />
+              <input
+                type="number"
+                name="budget"
+                min="1"
+                step="1"
+                placeholder="Enter your budget"
+                onWheel={(e) => e.currentTarget.blur()}
+                required
+              />
 
               <label>Additional Requirements</label>
-              <textarea placeholder="Tell the team more about your event..." />
+              <textarea name="requirements" placeholder="Tell the team more about your event..." />
 
               <button type="submit">Submit Enquiry</button>
             </form>

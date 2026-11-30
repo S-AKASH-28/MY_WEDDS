@@ -246,6 +246,16 @@
   outline: none;
   transition: all 0.25s ease;
 }
+.enquiry-modal select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 42px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2349413c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  background-size: 16px;
+  cursor: pointer;
+}
 
 .enquiry-modal input:focus,
 .enquiry-modal select:focus,
@@ -352,4 +362,26 @@
   .profile-details {
     padding: 23px;
   }
+}
+/* Elegant enquiry modal scrollbar */
+.enquiry-modal {
+  scrollbar-width: thin;
+  scrollbar-color: #cbb9ad transparent;
+}
+
+.enquiry-modal::-webkit-scrollbar {
+  width: 6px;
+}
+
+.enquiry-modal::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.enquiry-modal::-webkit-scrollbar-thumb {
+  background: #cbb9ad;
+  border-radius: 20px;
+}
+
+.enquiry-modal::-webkit-scrollbar-thumb:hover {
+  background: #a98276;
 }

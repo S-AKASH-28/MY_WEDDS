@@ -1,0 +1,74 @@
+.booking-placeholder {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  background: #fff;
+  border-radius: 14px;
+  padding: 8px 24px;
+}
+
+.recent-booking-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 20px 4px;
+  border-bottom: 1px solid #eee5df;
+}
+
+.recent-booking-item:last-child {
+  border-bottom: none;
+}
+
+.recent-booking-item h3 {
+  margin: 0 0 7px;
+  font-size: 16px;
+  color: #49413c;
+}
+
+.recent-booking-item p {
+  margin: 0;
+  font-size: 13px;
+  color: #8a817b;
+  line-height: 1.5;
+}
+
+.recent-booking-item .booking-status {
+  flex-shrink: 0;
+  padding: 7px 14px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  background: #f2ece6;
+  color: #746961;
+}
+
+.recent-booking-item .booking-status.confirmed {
+  background: #e8f1e9;
+  color: #55775b;
+}
+
+.recent-booking-item .booking-status.pending {
+  background: #f8f0df;
+  color: #96743a;
+}
+
+.recent-booking-item .booking-status.rejected {
+  background: #f6e8e6;
+  color: #a45e55;
+}
+
+@media (max-width: 600px) {
+  .booking-placeholder {
+    padding: 8px 16px;
+  }
+
+  .recent-booking-item {
+    gap: 12px;
+    padding: 17px 0;
+  }
+
+  .recent-booking-item h3 {
+    font-size: 14px;
+  }
+}

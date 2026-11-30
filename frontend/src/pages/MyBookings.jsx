@@ -1,9 +1,44 @@
 
 import { Link } from 'react-router-dom';
+import { useState, useEffect } from 'react';
 
 function MyBookings() {
+  const [newBookings, setNewBookings] = useState([]);
 
-  const bookings = [
+  useEffect(() => {
+    const loadBookings = () => {
+      const savedRequests = JSON.parse(
+        localStorage.getItem('myWeddsBookingRequests') || '[]'
+      );
+
+      const clientBookings = savedRequests.map(request => ({
+        id: request.id,
+        team: request.teamName,
+        service: 'New Booking Enquiry',
+        date: new Date(request.eventDate).toLocaleDateString('en-IN', {
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric'
+        }),
+        price: Number(request.budget),
+        status:
+          request.status === 'Accepted'
+            ? 'Confirmed'
+            : request.status,
+      }));
+
+      setNewBookings(clientBookings);
+    };
+
+    loadBookings();
+
+    window.addEventListener('focus', loadBookings);
+
+    return () => {
+      window.removeEventListener('focus', loadBookings);
+    };
+  }, []);
+  const sampleBookings = [
     {
       id: 1,
       team: 'Rose Events',
@@ -37,6 +72,7 @@ function MyBookings() {
       status: 'Rejected',
     },
   ];
+  const bookings = [...newBookings, ...sampleBookings];
 
   return (
     <div className="my-bookings-page">

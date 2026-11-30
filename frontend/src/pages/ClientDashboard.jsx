@@ -1,7 +1,37 @@
 
 import { Link } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { useFavourites } from '../context/FavouriteContext';
+import './ClientDashboard.css';
 
 function ClientDashboard() {
+  const [bookings, setBookings] = useState([]);
+
+const { favourites } = useFavourites();
+
+useEffect(() => {
+  const loadBookings = () => {
+    const savedRequests = JSON.parse(
+      localStorage.getItem('myWeddsBookingRequests') || '[]'
+    );
+
+    setBookings(savedRequests);
+  };
+
+  loadBookings();
+
+  window.addEventListener('focus', loadBookings);
+
+  return () => {
+    window.removeEventListener('focus', loadBookings);
+  };
+}, []);
+
+const pendingCount = bookings.filter(
+  booking => booking.status === 'Pending'
+).length;
+
+const totalBookings = bookings.length;
   return (
     <div className="client-dashboard">
 
@@ -73,17 +103,17 @@ function ClientDashboard() {
 
           <div className="client-stat-card">
             <p>Total Bookings</p>
-            <h2>04</h2>
+            <h2>{totalBookings.toString().padStart(2, '0')}</h2>
           </div>
 
           <div className="client-stat-card">
             <p>Pending Enquiries</p>
-            <h2>02</h2>
+            <h2>{pendingCount.toString().padStart(2, '0')}</h2>
           </div>
 
           <div className="client-stat-card">
             <p>Favourite Teams</p>
-            <h2>06</h2>
+            <h2>{favourites.length.toString().padStart(2, '0')}</h2>
           </div>
 
         </section>
@@ -93,14 +123,35 @@ function ClientDashboard() {
         <section className="client-bookings">
           <div className="client-section-heading">
             <h2>Recent Bookings</h2>
-            <Link to="/client-dashboard">View All</Link>
+            <Link to="/my-bookings">View All</Link>
           </div>
 
           <div className="booking-placeholder">
-            <h3>Your event journey starts here.</h3>
-            <p>Your recent booking requests will appear here.</p>
-            <Link to="/explore-teams">Find an Event Team</Link>
-          </div>
+
+  {bookings.length > 0 ? (
+    bookings.slice(-3).reverse().map(booking => (
+      <div className="recent-booking-item" key={booking.id}>
+
+        <div>
+          <h3>{booking.teamName}</h3>
+          <p>{booking.eventType} · {booking.eventDate}</p>
+        </div>
+
+        <span className={`booking-status ${booking.status.toLowerCase()}`}>
+          {booking.status === 'Accepted' ? 'Confirmed' : booking.status}
+        </span>
+
+      </div>
+    ))
+  ) : (
+    <>
+      <h3>Your event journey starts here.</h3>
+      <p>Your recent booking requests will appear here.</p>
+      <Link to="/explore-teams">Find an Event Team</Link>
+    </>
+  )}
+
+</div>
         </section>
 
       </main>

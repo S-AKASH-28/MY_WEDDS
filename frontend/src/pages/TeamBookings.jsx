@@ -3,7 +3,33 @@ import { Link } from 'react-router-dom';
 import './TeamBookings.css';
 
 function TeamBookings() {
-  const [bookings, setBookings] = useState([
+  
+const [bookings, setBookings] = useState(() => {
+  const savedRequests = JSON.parse(
+    localStorage.getItem('myWeddsBookingRequests') || '[]'
+  );
+
+  // This demo dashboard represents Rose Events (team ID 1).
+  const teamRequests = savedRequests
+    .filter(request => request.teamId === 1)
+    .map(request => ({
+      id: request.id,
+      client: 'New Client',
+      event: request.eventType,
+      date: new Date(request.eventDate).toLocaleDateString('en-IN', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
+      }),
+      location: request.eventLocation,
+      guests: request.guests,
+      budget: `₹${Number(request.budget).toLocaleString('en-IN')}`,
+      service: 'New Booking Enquiry',
+      message: request.requirements || 'No additional requirements provided.',
+      status: request.status
+    }));
+
+  return [
     {
       id: 1,
       client: 'Anjali Menon',
@@ -39,18 +65,38 @@ function TeamBookings() {
       service: 'Complete Event Planning',
       message: 'Looking for complete reception arrangements.',
       status: 'Accepted'
-    }
-  ]);
+    },
+    ...teamRequests
+  ];
+});
+
 
   const updateStatus = (id, newStatus) => {
-    setBookings(current =>
-      current.map(booking =>
-        booking.id === id
-          ? { ...booking, status: newStatus }
-          : booking
-      )
+  setBookings(current => {
+    const updatedBookings = current.map(booking =>
+      booking.id === id
+        ? { ...booking, status: newStatus }
+        : booking
     );
-  };
+
+    const savedRequests = JSON.parse(
+      localStorage.getItem('myWeddsBookingRequests') || '[]'
+    );
+
+    const updatedRequests = savedRequests.map(request =>
+      request.id === id
+        ? { ...request, status: newStatus }
+        : request
+    );
+
+    localStorage.setItem(
+      'myWeddsBookingRequests',
+      JSON.stringify(updatedRequests)
+    );
+
+    return updatedBookings;
+  });
+};
 
   const pendingCount = bookings.filter(
     booking => booking.status === 'Pending'
