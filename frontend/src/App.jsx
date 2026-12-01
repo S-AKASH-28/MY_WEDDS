@@ -8,48 +8,142 @@ import AdminLogin from './pages/AdminLogin'
 import AdminDashboard from './pages/AdminDashboard'
 import TeamVerification from './pages/TeamVerification'
 import ExploreTeams from './pages/ExploreTeams'
-import TeamProfile from './pages/TeamProfile';
-import ClientDashboard from './pages/ClientDashboard';
-import MyBookings from './pages/MyBookings';
-import FavouriteTeams from './pages/FavouriteTeams';
-import { FavouriteProvider } from './context/FavouriteContext';
-import Messages from './pages/Messages';
-import MyProfile from './pages/MyProfile';
-import TeamDashboard from './pages/TeamDashboard';
-import TeamBusinessProfile from './pages/TeamBusinessProfile';
-import TeamServices from './pages/TeamServices';
-import TeamGallery from './pages/TeamGallery';
-import TeamBookings from './pages/TeamBookings';
-import TeamMessages from './pages/TeamMessages';
-import TeamReviews from './pages/TeamReviews';
+import TeamProfile from './pages/TeamProfile'
+import ClientDashboard from './pages/ClientDashboard'
+import MyBookings from './pages/MyBookings'
+import FavouriteTeams from './pages/FavouriteTeams'
+import { FavouriteProvider } from './context/FavouriteContext'
+import Messages from './pages/Messages'
+import MyProfile from './pages/MyProfile'
+import TeamDashboard from './pages/TeamDashboard'
+import TeamBusinessProfile from './pages/TeamBusinessProfile'
+import TeamServices from './pages/TeamServices'
+import TeamGallery from './pages/TeamGallery'
+import TeamBookings from './pages/TeamBookings'
+import TeamMessages from './pages/TeamMessages'
+import TeamReviews from './pages/TeamReviews'
+import AdminUsers from './pages/AdminUsers'
+import ProtectedRoute from './components/ProtectedRoute'
 
 function App() {
   return (
     <FavouriteProvider>
-    <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/signup" element={<Signup />} />
-        <Route path="/admin/login" element={<AdminLogin />} />
-        <Route path="/admin/dashboard" element={<AdminDashboard />} />
-        <Route path="/admin/verifications" element={<TeamVerification />} />
-        <Route path="/explore-teams" element={<ExploreTeams />} />
-        <Route path="/team/:id" element={<TeamProfile />} />
-        <Route path="/client-dashboard" element={<ClientDashboard />} />
-        <Route path="/my-bookings" element={<MyBookings />} />
-        <Route path="/favourite-teams" element={<FavouriteTeams />} />
-        <Route path="/messages" element={<Messages />} />
-        <Route path="/my-profile" element={<MyProfile />} />
-        <Route path="/team-dashboard" element={<TeamDashboard />} />
-        <Route path="/team-profile" element={<TeamBusinessProfile />} />
-        <Route path="/team-services" element={<TeamServices />} />
-        <Route path="/team-gallery" element={<TeamGallery />} />
-        <Route path="/team-bookings" element={<TeamBookings />} />
-        <Route path="/team-messages" element={<TeamMessages />} />
-        <Route path="/team-reviews" element={<TeamReviews />} />
-      </Routes>
-    </BrowserRouter>
+      <BrowserRouter>
+        <Routes>
+          {/* Public Pages */}
+          <Route path="/" element={<Home />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/signup" element={<Signup />} />
+          <Route path="/explore-teams" element={<ExploreTeams />} />
+          <Route path="/team/:id" element={<TeamProfile />} />
+
+          {/* Admin Pages - protection will be added separately */}
+          <Route path="/admin/login" element={<AdminLogin />} />
+          <Route path="/admin/dashboard" element={<AdminDashboard />} />
+          <Route path="/admin/verifications" element={<TeamVerification />} />
+          <Route path="/admin/users" element={<AdminUsers />} />
+
+          {/* Client Pages */}
+          <Route
+            path="/client-dashboard"
+            element={
+              <ProtectedRoute allowedRole="client">
+                <ClientDashboard />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/my-bookings"
+            element={
+              <ProtectedRoute allowedRole="client">
+                <MyBookings />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/favourite-teams"
+            element={
+              <ProtectedRoute allowedRole="client">
+                <FavouriteTeams />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/messages"
+            element={
+              <ProtectedRoute allowedRole="client">
+                <Messages />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/my-profile"
+            element={
+              <ProtectedRoute allowedRole="client">
+                <MyProfile />
+              </ProtectedRoute>
+            }
+          />
+
+          {/* Event Team Pages */}
+          <Route
+            path="/team-dashboard"
+            element={
+              <ProtectedRoute allowedRole="team">
+                <TeamDashboard />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/team-profile"
+            element={
+              <ProtectedRoute allowedRole="team">
+                <TeamBusinessProfile />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/team-services"
+            element={
+              <ProtectedRoute allowedRole="team">
+                <TeamServices />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/team-gallery"
+            element={
+              <ProtectedRoute allowedRole="team">
+                <TeamGallery />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/team-bookings"
+            element={
+              <ProtectedRoute allowedRole="team">
+                <TeamBookings />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/team-messages"
+            element={
+              <ProtectedRoute allowedRole="team">
+                <TeamMessages />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/team-reviews"
+            element={
+              <ProtectedRoute allowedRole="team">
+                <TeamReviews />
+              </ProtectedRoute>
+            }
+          />
+        </Routes>
+      </BrowserRouter>
     </FavouriteProvider>
   )
 }

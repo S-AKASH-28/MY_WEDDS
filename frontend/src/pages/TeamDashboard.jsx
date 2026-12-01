@@ -1,6 +1,30 @@
-import { Link } from 'react-router-dom';
+
+import { Link, useNavigate } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { apiRequest } from '../utils/api';
 
 function TeamDashboard() {
+  const navigate = useNavigate();
+  const [user, setUser] = useState(null);
+
+  // Logout
+  const handleLogout = () => {
+    localStorage.removeItem('myWeddsToken');
+    localStorage.removeItem('myWeddsUser');
+    navigate('/login');
+  };
+
+  // Fetch logged-in team details
+  useEffect(() => {
+    apiRequest('/users/me')
+      .then(data => {
+        setUser(data.user);
+      })
+      .catch(error => {
+        console.error('Failed to load team:', error.message);
+      });
+  }, []);
+
   return (
     <div className="team-dashboard">
 
@@ -8,8 +32,10 @@ function TeamDashboard() {
         <h2>MY <span>WEDDS</span></h2>
 
         <div className="team-sidebar-profile">
-          <div className="team-avatar">R</div>
-          <h3>Rose Events</h3>
+          <div className="team-avatar">
+            {user ? user.name.charAt(0).toUpperCase() : 'T'}
+          </div>
+          <h3>{user ? user.name : 'Loading...'}</h3>
           <p>Event Management Team</p>
         </div>
 
@@ -21,7 +47,14 @@ function TeamDashboard() {
           <Link to="/team-bookings">Booking Requests</Link>
           <Link to="/team-messages">Messages</Link>
           <Link to="/team-reviews">Reviews</Link>
-          <Link to="/login">Logout</Link>
+
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="team-logout-button"
+          >
+            Logout
+          </button>
         </nav>
       </aside>
 
@@ -30,7 +63,9 @@ function TeamDashboard() {
         <header className="team-dashboard-header">
           <div>
             <p>TEAM WORKSPACE</p>
-            <h1>Welcome back, Rose Events!</h1>
+            <h1>
+              Welcome back, {user ? user.name : '...'}!
+            </h1>
             <span>Manage your business and connect with clients.</span>
           </div>
 

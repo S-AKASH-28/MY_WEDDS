@@ -1,6 +1,7 @@
 import './TeamProfile.css';
 import { useParams, Link } from 'react-router-dom';
 import { useState } from 'react';
+import { apiRequest } from '../utils/api';
 
 const teams = [
   {
@@ -61,37 +62,36 @@ function TeamProfile() {
   const { id } = useParams();
   const [showEnquiry, setShowEnquiry] = useState(false);
   const team = teams.find((item) => item.id === Number(id));
-  const handleEnquirySubmit = (event) => {
+
+const handleEnquirySubmit = async (event) => {
   event.preventDefault();
 
   const formData = new FormData(event.currentTarget);
 
   const newEnquiry = {
-    id: Date.now(),
     teamId: team.id,
     teamName: team.name,
     eventType: formData.get('eventType'),
     eventDate: formData.get('eventDate'),
     eventLocation: formData.get('eventLocation'),
-    guests: formData.get('guests'),
-    budget: formData.get('budget'),
+    guests: Number(formData.get('guests')),
+    budget: Number(formData.get('budget')),
     requirements: formData.get('requirements'),
-    status: 'Pending',
-    createdAt: new Date().toISOString(),
   };
 
-  const existingRequests = JSON.parse(
-    localStorage.getItem('myWeddsBookingRequests') || '[]'
-  );
+  try {
+    await apiRequest('/bookings', {
+      method: 'POST',
+      body: JSON.stringify(newEnquiry),
+    });
 
-  localStorage.setItem(
-    'myWeddsBookingRequests',
-    JSON.stringify([...existingRequests, newEnquiry])
-  );
-
-  setShowEnquiry(false);
-  alert('Your booking enquiry has been submitted successfully!');
+    setShowEnquiry(false);
+    alert('Your booking enquiry has been submitted successfully!');
+  } catch (error) {
+    alert(error.message);
+  }
 };
+
 
   if (!team) {
     return <h2>Team not found</h2>;

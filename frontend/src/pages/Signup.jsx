@@ -3,9 +3,63 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 
 function Signup() {
-
   const [accountType, setAccountType] = useState('client')
   const [teamType, setTeamType] = useState('registered')
+  const [message, setMessage] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
+
+  const handleSignup = async (event) => {
+    event.preventDefault()
+    setMessage('')
+
+    const formData = new FormData(event.currentTarget)
+
+    const name = formData.get('name')
+    const email = formData.get('email')
+    const password = formData.get('password')
+    const confirmPassword = formData.get('confirmPassword')
+
+    if (password !== confirmPassword) {
+      setMessage('Passwords do not match')
+      return
+    }
+
+    setIsSubmitting(true)
+
+    try {
+      const response = await fetch(
+        'http://localhost:5000/api/auth/register',
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            name,
+            email,
+            password,
+            role: accountType
+          })
+        }
+      )
+
+      const data = await response.json()
+
+      if (!response.ok) {
+        throw new Error(data.message || 'Registration failed')
+      }
+
+      setMessage('Account created successfully! You can now sign in.')
+      event.target.reset()
+      setAccountType('client')
+      setTeamType('registered')
+
+    } catch (error) {
+      setMessage(error.message || 'Registration failed. Please try again.')
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
 
   return (
     <div className="auth-page">
@@ -47,11 +101,12 @@ function Signup() {
 
         </div>
 
-        <form className="auth-form">
+        <form className="auth-form" onSubmit={handleSignup}>
 
           <label>Full Name</label>
           <input
             type="text"
+            name="name"
             placeholder="Enter your full name"
             required
           />
@@ -59,6 +114,7 @@ function Signup() {
           <label>Email Address</label>
           <input
             type="email"
+            name="email"
             placeholder="Enter your email"
             required
           />
@@ -66,6 +122,7 @@ function Signup() {
           <label>Phone Number</label>
           <input
             type="tel"
+            name="phone"
             placeholder="Enter your phone number"
             required
           />
@@ -77,6 +134,7 @@ function Signup() {
               <label>Team / Business Name</label>
               <input
                 type="text"
+                name="teamName"
                 placeholder="Enter your team name"
                 required
               />
@@ -105,79 +163,98 @@ function Signup() {
 
               {teamType === 'registered' ? (
                 <>
-                  <label>Registration Type</label>
+                  <label>Registration Type (Optional)</label>
 
-                  <select required defaultValue="">
-                    <option value="" disabled>
-                      Select registration type
-                    </option>
+                  <select name="registrationType" defaultValue="">
+                    <option value="">Select registration type</option>
                     <option value="udyam">Udyam Registration</option>
                     <option value="gst">GST Registration</option>
-                    <option value="company">
-                      Certificate of Incorporation
-                    </option>
-                    <option value="other">
-                      Other valid registration
-                    </option>
+                    <option value="company">Certificate of Incorporation</option>
+                    <option value="other">Other valid registration</option>
                   </select>
 
-                  <label>Registration Number</label>
+                  <label>Registration Number (Optional)</label>
                   <input
                     type="text"
+                    name="registrationNumber"
                     placeholder="Enter registration number"
-                    required
                   />
 
-                  <label>Upload Registration Certificate</label>
+                  <label>Upload Registration Certificate (Optional)</label>
                   <input
                     type="file"
+                    name="registrationCertificate"
                     accept=".pdf,.jpg,.jpeg,.png"
-                    required
                   />
+
+                  <p className="form-note">
+                    You can register without a certificate.
+                    However, you may need to submit documents
+                    later to receive verified status.
+                  </p>
                 </>
               ) : (
                 <>
                   <label>Years of Experience</label>
                   <input
                     type="number"
+                    name="experience"
                     min="0"
                     placeholder="Enter years of experience"
                     required
                   />
 
-                  <label>Previous Event Portfolio</label>
+                  <label>Previous Event Portfolio (Optional)</label>
                   <input
                     type="file"
+                    name="portfolio"
                     accept="image/*,video/*"
                     multiple
-                    required
                   />
 
                   <p className="form-note">
-                    You will also need to submit owner identity
-                    and supporting evidence for admin verification.
+                    You can submit your portfolio and supporting
+                    verification documents later.
                   </p>
                 </>
               )}
             </>
           )}
 
+          {/* Password */}
+
           <label>Password</label>
           <input
             type="password"
+            name="password"
             placeholder="Create a password"
+            minLength="8"
             required
           />
+
+          {/* Confirm Password */}
 
           <label>Confirm Password</label>
           <input
             type="password"
+            name="confirmPassword"
             placeholder="Confirm your password"
+            minLength="8"
             required
           />
 
-          <button type="submit" className="auth-submit">
-            Create Account
+          {message && (
+            <p className="form-note" role="status">
+              {message}
+            </p>
+          )}
+
+          <button
+            type="submit"
+            className="auth-submit"
+            disabled={isSubmitting}
+          >
+            {isSubmitting ? 'Creating Account...' : 'Create Account'}
           </button>
 
         </form>

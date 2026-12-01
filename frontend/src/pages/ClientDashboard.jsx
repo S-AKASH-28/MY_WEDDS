@@ -1,37 +1,61 @@
 
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import { useFavourites } from '../context/FavouriteContext';
+import { apiRequest } from '../utils/api';
 import './ClientDashboard.css';
 
 function ClientDashboard() {
+  const navigate = useNavigate();
+
   const [bookings, setBookings] = useState([]);
+  const [user, setUser] = useState(null);
 
-const { favourites } = useFavourites();
+  const { favourites } = useFavourites();
 
-useEffect(() => {
-  const loadBookings = () => {
-    const savedRequests = JSON.parse(
-      localStorage.getItem('myWeddsBookingRequests') || '[]'
-    );
-
-    setBookings(savedRequests);
+  // Logout
+  const handleLogout = () => {
+    localStorage.removeItem('myWeddsToken');
+    localStorage.removeItem('myWeddsUser');
+    navigate('/login');
   };
 
-  loadBookings();
+  // Fetch logged-in user from backend
+  useEffect(() => {
+    apiRequest('/users/me')
+      .then(data => {
+        setUser(data.user);
+      })
+      .catch(error => {
+        console.error('Failed to load user:', error.message);
+      });
+  }, []);
 
-  window.addEventListener('focus', loadBookings);
+  // Load booking requests from localStorage
+  useEffect(() => {
+    const loadBookings = () => {
+      const savedRequests = JSON.parse(
+        localStorage.getItem('myWeddsBookingRequests') || '[]'
+      );
 
-  return () => {
-    window.removeEventListener('focus', loadBookings);
-  };
-}, []);
+      setBookings(savedRequests);
+    };
 
-const pendingCount = bookings.filter(
-  booking => booking.status === 'Pending'
-).length;
+    loadBookings();
 
-const totalBookings = bookings.length;
+    window.addEventListener('focus', loadBookings);
+
+    return () => {
+      window.removeEventListener('focus', loadBookings);
+    };
+  }, []);
+
+  const pendingCount = bookings.filter(
+    booking => booking.status === 'Pending'
+  ).length;
+
+  const totalBookings = bookings.length;
+
   return (
     <div className="client-dashboard">
 
@@ -66,7 +90,14 @@ const totalBookings = bookings.length;
 
         <div className="sidebar-bottom">
           <Link to="/my-profile">My Profile</Link>
-          <Link to="/login">Logout</Link>
+
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="logout-button"
+          >
+            Logout
+          </button>
         </div>
       </aside>
 
@@ -77,10 +108,12 @@ const totalBookings = bookings.length;
         <header className="client-topbar">
           <div>
             <p>Welcome back,</p>
-            <h2>Akash!</h2>
+            <h2>{user ? user.name : '...'}!</h2>
           </div>
 
-          <div className="client-avatar">A</div>
+          <div className="client-avatar">
+            {user ? user.name.charAt(0).toUpperCase() : 'A'}
+          </div>
         </header>
 
         {/* Welcome Section */}
@@ -89,7 +122,9 @@ const totalBookings = bookings.length;
           <div>
             <p>YOUR CELEBRATION STARTS HERE</p>
             <h1>Let's make your special day beautiful.</h1>
-            <span>Find the right people to bring your dream event to life.</span>
+            <span>
+              Find the right people to bring your dream event to life.
+            </span>
 
             <Link to="/explore-teams">
               Explore Event Teams
@@ -128,30 +163,30 @@ const totalBookings = bookings.length;
 
           <div className="booking-placeholder">
 
-  {bookings.length > 0 ? (
-    bookings.slice(-3).reverse().map(booking => (
-      <div className="recent-booking-item" key={booking.id}>
+            {bookings.length > 0 ? (
+              bookings.slice(-3).reverse().map(booking => (
+                <div className="recent-booking-item" key={booking.id}>
 
-        <div>
-          <h3>{booking.teamName}</h3>
-          <p>{booking.eventType} · {booking.eventDate}</p>
-        </div>
+                  <div>
+                    <h3>{booking.teamName}</h3>
+                    <p>{booking.eventType} · {booking.eventDate}</p>
+                  </div>
 
-        <span className={`booking-status ${booking.status.toLowerCase()}`}>
-          {booking.status === 'Accepted' ? 'Confirmed' : booking.status}
-        </span>
+                  <span className={`booking-status ${booking.status.toLowerCase()}`}>
+                    {booking.status === 'Accepted' ? 'Confirmed' : booking.status}
+                  </span>
 
-      </div>
-    ))
-  ) : (
-    <>
-      <h3>Your event journey starts here.</h3>
-      <p>Your recent booking requests will appear here.</p>
-      <Link to="/explore-teams">Find an Event Team</Link>
-    </>
-  )}
+                </div>
+              ))
+            ) : (
+              <>
+                <h3>Your event journey starts here.</h3>
+                <p>Your recent booking requests will appear here.</p>
+                <Link to="/explore-teams">Find an Event Team</Link>
+              </>
+            )}
 
-</div>
+          </div>
         </section>
 
       </main>
