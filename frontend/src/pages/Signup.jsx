@@ -34,12 +34,13 @@ function Signup() {
           headers: {
             'Content-Type': 'application/json'
           },
-          body: JSON.stringify({
-            name,
-            email,
-            password,
-            role: accountType
-          })
+         body: JSON.stringify({
+  name,
+  email,
+  password,
+  role: accountType,
+  teamName: formData.get('teamName')
+})
         }
       )
 

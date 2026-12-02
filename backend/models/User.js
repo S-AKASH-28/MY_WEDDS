@@ -27,6 +27,11 @@ const userSchema = new mongoose.Schema(
       enum: ['client', 'team', 'admin'],
       required: true
     },
+    teamName: {
+  type: String,
+  trim: true,
+  default: ''
+},
 
     accountStatus: {
       type: String,

@@ -1,101 +1,68 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { apiRequest } from '../utils/api';
 import './TeamBookings.css';
 
 function TeamBookings() {
   
-const [bookings, setBookings] = useState(() => {
-  const savedRequests = JSON.parse(
-    localStorage.getItem('myWeddsBookingRequests') || '[]'
-  );
+const [bookings, setBookings] = useState([]);
+const [loading, setLoading] = useState(true);
+const [error, setError] = useState('');
 
-  // This demo dashboard represents Rose Events (team ID 1).
-  const teamRequests = savedRequests
-    .filter(request => request.teamId === 1)
-    .map(request => ({
-      id: request.id,
-      client: 'New Client',
-      event: request.eventType,
-      date: new Date(request.eventDate).toLocaleDateString('en-IN', {
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric'
-      }),
-      location: request.eventLocation,
-      guests: request.guests,
-      budget: `₹${Number(request.budget).toLocaleString('en-IN')}`,
-      service: 'New Booking Enquiry',
-      message: request.requirements || 'No additional requirements provided.',
-      status: request.status
-    }));
+useEffect(() => {
+  const loadBookings = async () => {
+    try {
+      const data = await apiRequest('/bookings/team-requests');
 
-  return [
-    {
-      id: 1,
-      client: 'Anjali Menon',
-      event: 'Wedding',
-      date: '20 December 2026',
-      location: 'Kochi',
-      guests: 350,
-      budget: '₹2,00,000',
-      service: 'Wedding Decoration',
-      message: 'We are looking for elegant floral decorations.',
-      status: 'Pending'
-    },
-    {
-      id: 2,
-      client: 'Rahul Nair',
-      event: 'Engagement',
-      date: '5 January 2027',
-      location: 'Thrissur',
-      guests: 150,
-      budget: '₹80,000',
-      service: 'Engagement Decoration',
-      message: 'We need a beautiful stage setup.',
-      status: 'Pending'
-    },
-    {
-      id: 3,
-      client: 'Sneha Thomas',
-      event: 'Reception',
-      date: '15 November 2026',
-      location: 'Kozhikode',
-      guests: 500,
-      budget: '₹1,50,000',
-      service: 'Complete Event Planning',
-      message: 'Looking for complete reception arrangements.',
-      status: 'Accepted'
-    },
-    ...teamRequests
-  ];
-});
+      const formattedBookings = data.map(request => ({
+        id: request._id,
+        client: request.clientId?.name || 'Unknown Client',
+        clientEmail: request.clientId?.email || '',
+        event: request.eventType,
+        date: new Date(request.eventDate).toLocaleDateString('en-IN', {
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric'
+        }),
+        location: request.eventLocation,
+        guests: request.guests,
+        budget: `₹${Number(request.budget).toLocaleString('en-IN')}`,
+        service: 'New Booking Enquiry',
+        message: request.requirements || 'No additional requirements provided.',
+        status: request.status
+      }));
+
+      setBookings(formattedBookings);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  loadBookings();
+}, []);
 
 
-  const updateStatus = (id, newStatus) => {
-  setBookings(current => {
-    const updatedBookings = current.map(booking =>
-      booking.id === id
-        ? { ...booking, status: newStatus }
-        : booking
+ const updateStatus = async (id, newStatus) => {
+  try {
+    await apiRequest(`/bookings/${id}/status`, {
+      method: 'PATCH',
+      body: JSON.stringify({ status: newStatus })
+    });
+
+    setBookings(current =>
+      current.map(booking =>
+        booking.id === id
+          ? { ...booking, status: newStatus }
+          : booking
+      )
     );
 
-    const savedRequests = JSON.parse(
-      localStorage.getItem('myWeddsBookingRequests') || '[]'
-    );
-
-    const updatedRequests = savedRequests.map(request =>
-      request.id === id
-        ? { ...request, status: newStatus }
-        : request
-    );
-
-    localStorage.setItem(
-      'myWeddsBookingRequests',
-      JSON.stringify(updatedRequests)
-    );
-
-    return updatedBookings;
-  });
+  } catch (err) {
+    setError(err.message);
+    alert(err.message);
+  }
 };
 
   const pendingCount = bookings.filter(
@@ -159,7 +126,11 @@ const [bookings, setBookings] = useState(() => {
 
           <h2>Incoming Requests</h2>
 
-          {bookings.length > 0 ? (
+          {loading ? (
+  <p>Loading booking requests...</p>
+) : error ? (
+  <p>{error}</p>
+) : bookings.length > 0 ? (
             <div className="booking-requests-list">
 
               {bookings.map(booking => (
@@ -173,6 +144,9 @@ const [bookings, setBookings] = useState(() => {
                       </span>
 
                       <h3>{booking.client}</h3>
+                      {booking.clientEmail && (
+  <p>{booking.clientEmail}</p>
+)}
                       <p>{booking.service}</p>
                     </div>
 

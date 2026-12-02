@@ -1,78 +1,43 @@
 
 import { Link } from 'react-router-dom';
 import { useState, useEffect } from 'react';
+import { apiRequest } from '../utils/api';
 
 function MyBookings() {
-  const [newBookings, setNewBookings] = useState([]);
+  const [bookings, setBookings] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
   useEffect(() => {
-    const loadBookings = () => {
-      const savedRequests = JSON.parse(
-        localStorage.getItem('myWeddsBookingRequests') || '[]'
-      );
+    const loadBookings = async () => {
+      try {
+        const data = await apiRequest('/bookings/my-bookings');
 
-      const clientBookings = savedRequests.map(request => ({
-        id: request.id,
-        team: request.teamName,
-        service: 'New Booking Enquiry',
-        date: new Date(request.eventDate).toLocaleDateString('en-IN', {
-          day: 'numeric',
-          month: 'long',
-          year: 'numeric'
-        }),
-        price: Number(request.budget),
-        status:
-          request.status === 'Accepted'
+        const formattedBookings = data.map(request => ({
+          id: request._id,
+          team: request.teamName,
+          service: request.eventType,
+          date: new Date(request.eventDate).toLocaleDateString('en-IN', {
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric'
+          }),
+          price: Number(request.budget),
+          status: request.status === 'Accepted'
             ? 'Confirmed'
-            : request.status,
-      }));
+            : request.status
+        }));
 
-      setNewBookings(clientBookings);
+        setBookings(formattedBookings);
+      } catch (err) {
+        setError(err.message);
+      } finally {
+        setLoading(false);
+      }
     };
 
     loadBookings();
-
-    window.addEventListener('focus', loadBookings);
-
-    return () => {
-      window.removeEventListener('focus', loadBookings);
-    };
   }, []);
-  const sampleBookings = [
-    {
-      id: 1,
-      team: 'Rose Events',
-      service: 'Wedding Decoration',
-      date: '15 February 2027',
-      price: 25000,
-      status: 'Confirmed',
-    },
-    {
-      id: 2,
-      team: 'Dream Weddings',
-      service: 'Wedding Photography',
-      date: '15 February 2027',
-      price: 18000,
-      status: 'Pending',
-    },
-    {
-      id: 3,
-      team: 'Golden Moments',
-      service: 'Wedding Catering',
-      date: '20 March 2027',
-      price: 35000,
-      status: 'Completed',
-    },
-    {
-      id: 4,
-      team: 'Blissful Celebrations',
-      service: 'Event Planning',
-      date: '10 April 2027',
-      price: 40000,
-      status: 'Rejected',
-    },
-  ];
-  const bookings = [...newBookings, ...sampleBookings];
 
   return (
     <div className="my-bookings-page">
@@ -117,7 +82,15 @@ function MyBookings() {
 
           <h2>All Bookings</h2>
 
-          {bookings.map(booking => (
+          {loading && <p>Loading your bookings...</p>}
+
+          {!loading && error && <p>{error}</p>}
+
+          {!loading && !error && bookings.length === 0 && (
+            <p>You haven't submitted any booking enquiries yet.</p>
+          )}
+
+          {!loading && !error && bookings.map(booking => (
 
             <div className="booking-card" key={booking.id}>
 
