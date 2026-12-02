@@ -67,6 +67,40 @@ router.get('/my-bookings', protect, authorize('client'), async (req, res) => {
     });
   }
 });
+// Cancel a booking (Client only)
+router.patch('/:id/cancel', protect, authorize('client'), async (req, res) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(400).json({
+        message: 'Invalid booking ID.'
+      });
+    }
+
+    const booking = await Booking.findOne({
+      _id: req.params.id,
+      clientId: req.user._id,
+      status: { $in: ['Pending', 'Accepted'] }
+    });
+
+    if (!booking) {
+      return res.status(404).json({
+        message: 'Booking not found or cannot be cancelled.'
+      });
+    }
+
+    booking.status = 'Cancelled';
+    await booking.save();
+
+    res.json({
+      message: 'Booking cancelled successfully.',
+      booking
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: 'Failed to cancel booking.'
+    });
+  }
+});
 
 // Get booking requests belonging to the logged-in team
 router.get('/team-requests', protect, authorize('team'), async (req, res) => {

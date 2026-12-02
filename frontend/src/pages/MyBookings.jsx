@@ -38,6 +38,29 @@ function MyBookings() {
 
     loadBookings();
   }, []);
+    const cancelBooking = async (id) => {
+    const confirmed = window.confirm(
+      'Are you sure you want to cancel this booking?'
+    );
+
+    if (!confirmed) return;
+
+    try {
+      await apiRequest(`/bookings/${id}/cancel`, {
+        method: 'PATCH'
+      });
+
+      setBookings(current =>
+        current.map(booking =>
+          booking.id === id
+            ? { ...booking, status: 'Cancelled' }
+            : booking
+        )
+      );
+    } catch (err) {
+      alert(err.message);
+    }
+  };
 
   return (
     <div className="my-bookings-page">
@@ -60,6 +83,10 @@ function MyBookings() {
         </div>
 
         <div className="booking-summary">
+          <div>
+  <span>Cancelled</span>
+  <h2>{bookings.filter(b => b.status === 'Cancelled').length}</h2>
+</div>
 
           <div>
             <span>Total Bookings</span>
@@ -108,6 +135,14 @@ function MyBookings() {
               <div className={`booking-status ${booking.status.toLowerCase()}`}>
                 {booking.status}
               </div>
+              {['Pending', 'Confirmed'].includes(booking.status) && (
+  <button
+    className="cancel-booking-btn"
+    onClick={() => cancelBooking(booking.id)}
+  >
+    Cancel Booking
+  </button>
+)}
 
             </div>
 
