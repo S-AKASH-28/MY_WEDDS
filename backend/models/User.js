@@ -27,11 +27,52 @@ const userSchema = new mongoose.Schema(
       enum: ['client', 'team', 'admin'],
       required: true
     },
+
+    phone: {
+      type: String,
+      default: ''
+    },
+
     teamName: {
-  type: String,
-  trim: true,
-  default: ''
-},
+      type: String,
+      trim: true,
+      default: ''
+    },
+
+    verificationMethod: {
+      type: String,
+      enum: ['registered', 'independent', ''],
+      default: ''
+    },
+
+    registrationType: {
+      type: String,
+      default: ''
+    },
+
+    registrationNumber: {
+      type: String,
+      default: ''
+    },
+
+    experience: {
+      type: Number,
+      default: 0
+    },
+
+    verificationStatus: {
+      type: String,
+      enum: [
+        'pending',
+        'verified',
+        'rejected',
+        'more-info-required',
+        'not-applicable'
+      ],
+      default: function () {
+        return this.role === 'team' ? 'pending' : 'not-applicable';
+      }
+    },
 
     accountStatus: {
       type: String,

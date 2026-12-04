@@ -7,10 +7,22 @@ const User = require('../models/User');
 
 const router = express.Router();
 
+
 // USER REGISTRATION
 router.post('/register', async (req, res) => {
   try {
-    const { name, email, password, role, teamName } = req.body;
+    const {
+      name,
+      email,
+      password,
+      role,
+      phone,
+      teamName,
+      verificationMethod,
+      registrationType,
+      registrationNumber,
+      experience
+    } = req.body;
 
     if (!name || !email || !password || !role) {
       return res.status(400).json({
@@ -30,6 +42,21 @@ router.post('/register', async (req, res) => {
       });
     }
 
+    if (role === 'team' && !teamName) {
+      return res.status(400).json({
+        message: 'Please enter your team name'
+      });
+    }
+
+    if (
+      role === 'team' &&
+      !['registered', 'independent'].includes(verificationMethod)
+    ) {
+      return res.status(400).json({
+        message: 'Please select a verification method'
+      });
+    }
+
     const existingUser = await User.findOne({
       email: email.toLowerCase()
     });
@@ -43,12 +70,26 @@ router.post('/register', async (req, res) => {
     const hashedPassword = await bcrypt.hash(password, 12);
 
     const newUser = await User.create({
-  name,
-  email,
-  password: hashedPassword,
-  role,
-  teamName: role === 'team' ? teamName : ''
-});
+      name,
+      email,
+      password: hashedPassword,
+      role,
+      phone: phone || '',
+      teamName: role === 'team' ? teamName : '',
+      verificationMethod: role === 'team' ? verificationMethod : '',
+      registrationType:
+        role === 'team' && verificationMethod === 'registered'
+          ? registrationType || ''
+          : '',
+      registrationNumber:
+        role === 'team' && verificationMethod === 'registered'
+          ? registrationNumber || ''
+          : '',
+      experience:
+        role === 'team' && experience
+          ? Number(experience)
+          : 0
+    });
 
     res.status(201).json({
       message: 'Registration successful',
@@ -61,11 +102,14 @@ router.post('/register', async (req, res) => {
     });
 
   } catch (error) {
+    console.error('Registration error:', error);
+
     res.status(500).json({
       message: 'Registration failed'
     });
   }
 });
+
 
 // USER LOGIN
 router.post('/login', async (req, res) => {

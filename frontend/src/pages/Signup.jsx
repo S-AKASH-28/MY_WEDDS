@@ -39,7 +39,12 @@ function Signup() {
   email,
   password,
   role: accountType,
-  teamName: formData.get('teamName')
+  phone: formData.get('phone'),
+  teamName: formData.get('teamName'),
+  verificationMethod: accountType === 'team' ? teamType : '',
+  registrationType: formData.get('registrationType'),
+  registrationNumber: formData.get('registrationNumber'),
+  experience: formData.get('experience')
 })
         }
       )

@@ -1,10 +1,45 @@
 
-import { Link } from 'react-router-dom'
+import { useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { apiRequest } from '../utils/api'
 
 function AdminLogin() {
-  const handleLogin = (event) => {
+  const navigate = useNavigate()
+
+  const [message, setMessage] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
+
+  const handleLogin = async (event) => {
     event.preventDefault()
-    alert('Admin authentication will be connected to the backend later.')
+    setMessage('')
+    setIsSubmitting(true)
+
+    const formData = new FormData(event.currentTarget)
+
+    try {
+      const data = await apiRequest('/auth/login', {
+        method: 'POST',
+        body: JSON.stringify({
+          email: formData.get('email'),
+          password: formData.get('password')
+        })
+      })
+
+      if (data.user.role !== 'admin') {
+        setMessage('Access denied. This account is not an administrator.')
+        return
+      }
+
+      localStorage.setItem('myWeddsToken', data.token)
+      localStorage.setItem('myWeddsUser', JSON.stringify(data.user))
+
+      navigate('/admin/dashboard')
+
+    } catch (error) {
+      setMessage(error.message || 'Admin login failed.')
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   return (
@@ -31,6 +66,7 @@ function AdminLogin() {
           <label>Admin Email</label>
           <input
             type="email"
+            name="email"
             placeholder="Enter admin email"
             required
           />
@@ -38,12 +74,19 @@ function AdminLogin() {
           <label>Password</label>
           <input
             type="password"
+            name="password"
             placeholder="Enter your password"
             required
           />
 
-          <button type="submit">
-            Sign In to Admin Panel
+          {message && (
+            <p className="form-note" role="alert">
+              {message}
+            </p>
+          )}
+
+          <button type="submit" disabled={isSubmitting}>
+            {isSubmitting ? 'Signing In...' : 'Sign In to Admin Panel'}
           </button>
 
         </form>

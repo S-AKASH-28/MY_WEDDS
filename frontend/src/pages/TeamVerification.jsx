@@ -1,99 +1,126 @@
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { apiRequest } from '../utils/api'
 
 function TeamVerification() {
-
   const [filter, setFilter] = useState('All')
   const [search, setSearch] = useState('')
   const [selectedTeam, setSelectedTeam] = useState(null)
+  const [applications, setApplications] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [isUpdating, setIsUpdating] = useState(false)
 
-  const [applications, setApplications] = useState([
-    {
-      id: 1,
-      name: 'Rose Events',
-      owner: 'Ananya Thomas',
-      email: 'rose@example.com',
-      phone: '+91 9876543210',
-      type: 'Registered Business',
-      registrationType: 'GST',
-      registrationNumber: 'GST123456789',
-      experience: '5 years',
-      portfolio: 'Wedding decoration, photography and event planning',
-      date: '26 Nov 2026',
-      status: 'Pending',
-      documents: ['GST Registration Certificate', 'Business Portfolio']
-    },
-    {
-      id: 2,
-      name: 'Dream Weddings',
-      owner: 'Rahul Kumar',
-      email: 'dream@example.com',
-      phone: '+91 9876543211',
-      type: 'Independent Team',
-      registrationType: 'Independent Team',
-      registrationNumber: 'Not applicable',
-      experience: '3 years',
-      portfolio: 'Wedding photography and event decoration',
-      date: '25 Nov 2026',
-      status: 'Pending',
-      documents: ['Owner Identity Proof', 'Event Portfolio']
-    },
-    {
-      id: 3,
-      name: 'Golden Moments',
-      owner: 'Meera Joseph',
-      email: 'golden@example.com',
-      phone: '+91 9876543212',
-      type: 'Registered Business',
-      registrationType: 'Udyam',
-      registrationNumber: 'UDYAM123456',
-      experience: '7 years',
-      portfolio: 'Complete wedding event management',
-      date: '24 Nov 2026',
-      status: 'Verified',
-      documents: ['Udyam Certificate', 'Business Portfolio']
-    },
-    {
-      id: 4,
-      name: 'Blissful Celebrations',
-      owner: 'Arun Raj',
-      email: 'bliss@example.com',
-      phone: '+91 9876543213',
-      type: 'Independent Team',
-      registrationType: 'Independent Team',
-      registrationNumber: 'Not applicable',
-      experience: '2 years',
-      portfolio: 'Small wedding and birthday events',
-      date: '22 Nov 2026',
-      status: 'Rejected',
-      documents: ['Identity Proof', 'Event Portfolio']
+  const fetchTeams = async () => {
+    try {
+      setLoading(true)
+      setError('')
+
+      const data = await apiRequest('/admin/teams')
+      setApplications(data)
+    } catch (error) {
+      setError(error.message || 'Failed to load team applications')
+    } finally {
+      setLoading(false)
     }
-  ])
+  }
 
-  const updateStatus = (id, status) => {
-    setApplications(previous =>
-      previous.map(application =>
-        application.id === id
-          ? { ...application, status }
-          : application
+  useEffect(() => {
+    fetchTeams()
+  }, [])
+
+  const displayStatus = status => {
+    const statuses = {
+      pending: 'Pending',
+      verified: 'Verified',
+      rejected: 'Rejected',
+      'more-info-required': 'More Info Required'
+    }
+
+    return statuses[status] || 'Pending'
+  }
+
+  const updateStatus = async (id, status) => {
+    try {
+      setIsUpdating(true)
+      setError('')
+
+      const statusValues = {
+        Verified: 'verified',
+        Rejected: 'rejected',
+        'More Info Required': 'more-info-required'
+      }
+
+      const data = await apiRequest(
+        `/admin/teams/${id}/verification`,
+        {
+          method: 'PATCH',
+          body: JSON.stringify({
+            status: statusValues[status]
+          })
+        }
       )
-    )
 
-    setSelectedTeam(null)
+      setApplications(previous =>
+        previous.map(team =>
+          team._id === id ? data.team : team
+        )
+      )
+
+      setSelectedTeam(data.team)
+    } catch (error) {
+      setError(error.message || 'Failed to update verification status')
+    } finally {
+      setIsUpdating(false)
+    }
   }
 
   const filteredApplications = applications.filter(application => {
+    const status = displayStatus(application.verificationStatus)
+
     const matchesFilter =
-      filter === 'All' || application.status === filter
+      filter === 'All' || status === filter
 
     const matchesSearch =
-      application.name.toLowerCase().includes(search.toLowerCase())
+      (application.teamName || application.name || '')
+        .toLowerCase()
+        .includes(search.toLowerCase())
 
     return matchesFilter && matchesSearch
   })
 
   const countStatus = status =>
-    applications.filter(application => application.status === status).length
+    applications.filter(
+      application =>
+        displayStatus(application.verificationStatus) === status
+    ).length
+
+  const formatDate = date => {
+    if (!date) return 'Not available'
+
+    return new Date(date).toLocaleDateString('en-IN', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric'
+    })
+  }
+
+  const registrationMethod = method => {
+    if (method === 'registered') return 'Registered Business'
+    if (method === 'independent') return 'Independent Team'
+    return 'Not provided'
+  }
+
+  const registrationType = type => {
+    const types = {
+      udyam: 'Udyam Registration',
+      gst: 'GST Registration',
+      company: 'Certificate of Incorporation',
+      other: 'Other valid registration'
+    }
+
+    return types[type] || 'Not provided'
+  }
 
   return (
     <div className="verification-page">
@@ -139,6 +166,10 @@ function TeamVerification() {
           <p>Review the information submitted by event teams.</p>
         </div>
 
+        {error && (
+          <p className="form-note" role="alert">{error}</p>
+        )}
+
         <div className="verification-controls">
 
           <input
@@ -177,32 +208,48 @@ function TeamVerification() {
 
             <tbody>
 
-              {filteredApplications.map(application => (
-
-                <tr key={application.id}>
-                  <td><strong>{application.name}</strong></td>
-                  <td>{application.type}</td>
-                  <td>{application.date}</td>
-
-                  <td>
-                    <span className={`verification-status ${application.status.toLowerCase().replaceAll(' ', '-')}`}>
-                      {application.status}
-                    </span>
-                  </td>
-
-                  <td>
-                    <button
-                      className="review-button"
-                      onClick={() => setSelectedTeam(application)}
-                    >
-                      Review
-                    </button>
+              {loading ? (
+                <tr>
+                  <td colSpan="5" className="empty-result">
+                    Loading team applications...
                   </td>
                 </tr>
+              ) : (
+                filteredApplications.map(application => {
+                  const status = displayStatus(application.verificationStatus)
 
-              ))}
+                  return (
+                    <tr key={application._id}>
+                      <td>
+                        <strong>{application.teamName || application.name}</strong>
+                      </td>
 
-              {filteredApplications.length === 0 && (
+                      <td>
+                        {registrationMethod(application.verificationMethod)}
+                      </td>
+
+                      <td>{formatDate(application.createdAt)}</td>
+
+                      <td>
+                        <span className={`verification-status ${status.toLowerCase().replaceAll(' ', '-')}`}>
+                          {status}
+                        </span>
+                      </td>
+
+                      <td>
+                        <button
+                          className="review-button"
+                          onClick={() => setSelectedTeam(application)}
+                        >
+                          Review
+                        </button>
+                      </td>
+                    </tr>
+                  )
+                })
+              )}
+
+              {!loading && filteredApplications.length === 0 && (
                 <tr>
                   <td colSpan="5" className="empty-result">
                     No applications found.
@@ -229,8 +276,8 @@ function TeamVerification() {
             <div className="review-modal-header">
               <div>
                 <p className="admin-tag">APPLICATION REVIEW</p>
-                <h2>{selectedTeam.name}</h2>
-                <p>Application ID: MWD-{selectedTeam.id}001</p>
+                <h2>{selectedTeam.teamName || selectedTeam.name}</h2>
+                <p>Application ID: MWD-{selectedTeam._id}</p>
               </div>
 
               <button
@@ -248,12 +295,12 @@ function TeamVerification() {
               <div className="review-info-grid">
                 <div>
                   <label>Team Name</label>
-                  <p>{selectedTeam.name}</p>
+                  <p>{selectedTeam.teamName || 'Not provided'}</p>
                 </div>
 
                 <div>
                   <label>Owner Name</label>
-                  <p>{selectedTeam.owner}</p>
+                  <p>{selectedTeam.name}</p>
                 </div>
 
                 <div>
@@ -263,7 +310,7 @@ function TeamVerification() {
 
                 <div>
                   <label>Phone Number</label>
-                  <p>{selectedTeam.phone}</p>
+                  <p>{selectedTeam.phone || 'Not provided'}</p>
                 </div>
               </div>
 
@@ -272,39 +319,39 @@ function TeamVerification() {
               <div className="review-info-grid">
                 <div>
                   <label>Registration Method</label>
-                  <p>{selectedTeam.type}</p>
+                  <p>{registrationMethod(selectedTeam.verificationMethod)}</p>
                 </div>
 
                 <div>
                   <label>Registration Type</label>
-                  <p>{selectedTeam.registrationType}</p>
+                  <p>{registrationType(selectedTeam.registrationType)}</p>
                 </div>
 
                 <div>
                   <label>Registration Number</label>
-                  <p>{selectedTeam.registrationNumber}</p>
+                  <p>{selectedTeam.registrationNumber || 'Not provided'}</p>
                 </div>
 
                 <div>
                   <label>Experience</label>
-                  <p>{selectedTeam.experience}</p>
+                  <p>{selectedTeam.experience ?? 0} years</p>
                 </div>
               </div>
 
               <h3>Portfolio Information</h3>
               <p className="review-portfolio">
-                {selectedTeam.portfolio}
+                Portfolio has not been uploaded yet.
               </p>
 
               <h3>Submitted Documents</h3>
 
               <div className="review-documents">
-                {selectedTeam.documents.map((document, index) => (
-                  <div key={index} className="review-document">
-                    <span>📄 {document}</span>
-                    <span className="document-note">Sample record</span>
-                  </div>
-                ))}
+                <div className="review-document">
+                  <span>Documents</span>
+                  <span className="document-note">
+                    No documents uploaded yet
+                  </span>
+                </div>
               </div>
 
               <p className="review-warning">
@@ -318,23 +365,26 @@ function TeamVerification() {
 
               <button
                 className="request-info-button"
-                onClick={() => updateStatus(selectedTeam.id, 'More Info Required')}
+                disabled={isUpdating}
+                onClick={() => updateStatus(selectedTeam._id, 'More Info Required')}
               >
                 Request More Info
               </button>
 
               <button
                 className="reject-button"
-                onClick={() => updateStatus(selectedTeam.id, 'Rejected')}
+                disabled={isUpdating}
+                onClick={() => updateStatus(selectedTeam._id, 'Rejected')}
               >
                 Reject
               </button>
 
               <button
                 className="approve-button"
-                onClick={() => updateStatus(selectedTeam.id, 'Verified')}
+                disabled={isUpdating}
+                onClick={() => updateStatus(selectedTeam._id, 'Verified')}
               >
-                Approve Team
+                {isUpdating ? 'Updating...' : 'Approve Team'}
               </button>
 
             </div>

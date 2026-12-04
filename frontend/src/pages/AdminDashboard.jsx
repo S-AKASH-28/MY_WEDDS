@@ -1,7 +1,71 @@
 
-import { Link } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { apiRequest } from '../utils/api'
 
 function AdminDashboard() {
+  const navigate = useNavigate()
+
+  const [stats, setStats] = useState({
+    totalTeams: 0,
+    totalClients: 0,
+    pendingVerifications: 0,
+    totalBookings: 0
+  })
+
+  const [teams, setTeams] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    const loadDashboard = async () => {
+      try {
+        setError('')
+
+        const [statsData, teamsData] = await Promise.all([
+          apiRequest('/admin/stats'),
+          apiRequest('/admin/teams')
+        ])
+
+        setStats(statsData)
+        setTeams(teamsData.slice(0, 5))
+      } catch (error) {
+        setError(error.message || 'Failed to load dashboard data')
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    loadDashboard()
+  }, [])
+
+  const getStatus = status => {
+    const statuses = {
+      pending: 'Pending',
+      verified: 'Verified',
+      rejected: 'Rejected',
+      'more-info-required': 'More Info Required'
+    }
+
+    return statuses[status] || 'Pending'
+  }
+
+  const formatDate = date => {
+    if (!date) return 'Not available'
+
+    return new Date(date).toLocaleDateString('en-IN', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric'
+    })
+  }
+
+  const handleLogout = () => {
+    localStorage.removeItem('myWeddsToken')
+    localStorage.removeItem('myWeddsUser')
+    navigate('/admin/login')
+  }
+
   return (
     <div className="admin-dashboard">
 
@@ -20,7 +84,7 @@ function AdminDashboard() {
           </a>
 
           <Link to="/admin/verifications" className="sidebar-link">
-             <span>✓</span> Team Verification
+            <span>✓</span> Team Verification
           </Link>
 
           <a href="#teams" className="sidebar-link">
@@ -47,7 +111,9 @@ function AdminDashboard() {
         <div className="sidebar-bottom">
           <p>ADMINISTRATOR</p>
           <strong>MY WEDDS Admin</strong>
-          <Link to="/admin/login">Sign out</Link>
+          <button type="button" onClick={handleLogout}>
+            Sign out
+          </button>
         </div>
 
       </aside>
@@ -82,30 +148,34 @@ function AdminDashboard() {
           </div>
         </section>
 
+        {error && (
+          <p className="form-note" role="alert">{error}</p>
+        )}
+
         {/* Statistics */}
         <section className="admin-stats">
 
           <div className="stat-card">
             <p>Total Event Teams</p>
-            <h2>128</h2>
+            <h2>{loading ? '...' : stats.totalTeams}</h2>
             <span>Registered teams</span>
           </div>
 
           <div className="stat-card">
             <p>Total Clients</p>
-            <h2>542</h2>
+            <h2>{loading ? '...' : stats.totalClients}</h2>
             <span>Registered users</span>
           </div>
 
           <div className="stat-card">
             <p>Pending Verifications</p>
-            <h2>12</h2>
+            <h2>{loading ? '...' : stats.pendingVerifications}</h2>
             <span>Awaiting review</span>
           </div>
 
           <div className="stat-card">
             <p>Total Bookings</p>
-            <h2>86</h2>
+            <h2>{loading ? '...' : stats.totalBookings}</h2>
             <span>Booking requests</span>
           </div>
 
@@ -120,7 +190,9 @@ function AdminDashboard() {
               <p>Review recently registered event teams.</p>
             </div>
 
-            <button type="button">View All Applications</button>
+            <Link to="/admin/verifications">
+              View All Applications
+            </Link>
           </div>
 
           <div className="application-table">
@@ -132,26 +204,31 @@ function AdminDashboard() {
               <span>ACTION</span>
             </div>
 
-            <div className="application-row">
-              <strong>Rose Events</strong>
-              <span>26 Nov 2026</span>
-              <span className="status-pending">Pending</span>
-              <button type="button">Review</button>
-            </div>
+            {loading ? (
+              <p>Loading applications...</p>
+            ) : teams.length === 0 ? (
+              <p>No team applications found.</p>
+            ) : (
+              teams.map(team => {
+                const status = getStatus(team.verificationStatus)
 
-            <div className="application-row">
-              <strong>Dream Weddings</strong>
-              <span>25 Nov 2026</span>
-              <span className="status-pending">Pending</span>
-              <button type="button">Review</button>
-            </div>
+                return (
+                  <div className="application-row" key={team._id}>
+                    <strong>{team.teamName || team.name}</strong>
 
-            <div className="application-row">
-              <strong>Golden Moments</strong>
-              <span>24 Nov 2026</span>
-              <span className="status-verified">Verified</span>
-              <button type="button">View</button>
-            </div>
+                    <span>{formatDate(team.createdAt)}</span>
+
+                    <span className={`status-${status.toLowerCase().replaceAll(' ', '-')}`}>
+                      {status}
+                    </span>
+
+                    <Link to="/admin/verifications">
+                      Review
+                    </Link>
+                  </div>
+                )
+              })
+            )}
 
           </div>
         </section>
