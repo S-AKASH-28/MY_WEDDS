@@ -181,3 +181,22 @@
     max-width: 100%;
   }
 }
+.admin-logout-btn {
+  width: 100%;
+  margin-top: 14px;
+  padding: 11px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 8px;
+  background: transparent;
+  color: #f8f5f0;
+  font-size: 13px;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.admin-logout-btn:hover {
+  background: #a98276;
+  border-color: #a98276;
+  color: #fff;
+}

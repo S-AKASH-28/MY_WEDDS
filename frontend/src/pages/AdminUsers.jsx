@@ -1,62 +1,98 @@
 
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { apiRequest } from '../utils/api';
 import './AdminUsers.css';
 
 function AdminUsers() {
+  const navigate = useNavigate();
+
+const handleLogout = () => {
+  localStorage.removeItem('myWeddsToken');
+  localStorage.removeItem('myWeddsUser');
+  navigate('/admin/login');
+};
   const [activeTab, setActiveTab] = useState('teams');
   const [searchTerm, setSearchTerm] = useState('');
+  const [teams, setTeams] = useState([]);
+  const [clients, setClients] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [message, setMessage] = useState('');
 
-  const [teams, setTeams] = useState([
-    { id: 1, name: 'Rose Events', email: 'rose@example.com', status: 'Verified', accountStatus: 'Active' },
-    { id: 2, name: 'Dream Weddings', email: 'dream@example.com', status: 'Pending', accountStatus: 'Active' },
-    { id: 3, name: 'Golden Moments', email: 'golden@example.com', status: 'Verified', accountStatus: 'Active' },
-    { id: 4, name: 'Blissful Celebrations', email: 'blissful@example.com', status: 'Verified', accountStatus: 'Suspended' },
-  ]);
+  const loadUsers = async () => {
+    setLoading(true);
+    setMessage('');
 
-  const [clients, setClients] = useState([
-    { id: 1, name: 'Anjali Menon', email: 'anjali@example.com', accountStatus: 'Active' },
-    { id: 2, name: 'Rahul Nair', email: 'rahul@example.com', accountStatus: 'Active' },
-    { id: 3, name: 'Sneha Thomas', email: 'sneha@example.com', accountStatus: 'Inactive' },
-    { id: 4, name: 'Arjun Kumar', email: 'arjun@example.com', accountStatus: 'Active' },
-  ]);
+    try {
+      const [teamsData, clientsData] = await Promise.all([
+        apiRequest('/admin/teams'),
+        apiRequest('/admin/clients')
+      ]);
+
+      setTeams(teamsData);
+      setClients(clientsData);
+    } catch (error) {
+      setMessage(error.message || 'Failed to load users.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadUsers();
+  }, []);
 
   const currentUsers = activeTab === 'teams' ? teams : clients;
 
   const filteredUsers = currentUsers.filter(user =>
-    user.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    (activeTab === 'teams' ? user.teamName || user.name : user.name)
+      .toLowerCase().includes(searchTerm.toLowerCase()) ||
     user.email.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  const toggleAccountStatus = (id) => {
-    if (activeTab === 'teams') {
-      setTeams(current =>
-        current.map(user =>
-          user.id === id
-            ? {
-                ...user,
-                accountStatus: user.accountStatus === 'Active' ? 'Suspended' : 'Active'
-              }
-            : user
-        )
-      );
-    } else {
-      setClients(current =>
-        current.map(user =>
-          user.id === id
-            ? {
-                ...user,
-                accountStatus: user.accountStatus === 'Active' ? 'Inactive' : 'Active'
-              }
-            : user
-        )
-      );
+  const toggleAccountStatus = async (user) => {
+    const currentStatus = user.accountStatus || 'active';
+    const newStatus = currentStatus === 'active'
+      ? (activeTab === 'teams' ? 'suspended' : 'inactive')
+      : 'active';
+
+    try {
+      setMessage('');
+
+      await apiRequest(`/admin/users/${user._id}/status`, {
+        method: 'PATCH',
+        body: JSON.stringify({ status: newStatus })
+      });
+
+      if (activeTab === 'teams') {
+        setTeams(current =>
+          current.map(item =>
+            item._id === user._id
+              ? { ...item, accountStatus: newStatus }
+              : item
+          )
+        );
+      } else {
+        setClients(current =>
+          current.map(item =>
+            item._id === user._id
+              ? { ...item, accountStatus: newStatus }
+              : item
+          )
+        );
+      }
+
+      setMessage('Account status updated successfully.');
+    } catch (error) {
+      setMessage(error.message || 'Failed to update account status.');
     }
   };
 
+  const formatStatus = status =>
+    status ? status.charAt(0).toUpperCase() + status.slice(1) : 'Active';
+
   return (
     <div className="admin-dashboard">
-
       <aside className="admin-sidebar">
         <Link to="/" className="dashboard-logo">
           MY <span>WEDDS</span>
@@ -81,12 +117,17 @@ function AdminUsers() {
         <div className="sidebar-bottom">
           <p>ADMINISTRATOR</p>
           <strong>MY WEDDS Admin</strong>
-          <Link to="/admin/login">Sign out</Link>
+          <button
+  type="button"
+  className="admin-logout-btn"
+  onClick={handleLogout}
+>
+  Sign out
+</button>
         </div>
       </aside>
 
       <main className="admin-main">
-
         <header className="admin-topbar">
           <div>
             <p className="admin-breadcrumb">MY WEDDS / USERS</p>
@@ -103,13 +144,13 @@ function AdminUsers() {
         </section>
 
         <section className="admin-content-section">
-
           <div className="user-tabs">
             <button
               className={activeTab === 'teams' ? 'active' : ''}
               onClick={() => {
                 setActiveTab('teams');
                 setSearchTerm('');
+                setMessage('');
               }}
             >
               Event Teams
@@ -120,6 +161,7 @@ function AdminUsers() {
               onClick={() => {
                 setActiveTab('clients');
                 setSearchTerm('');
+                setMessage('');
               }}
             >
               Clients
@@ -131,12 +173,13 @@ function AdminUsers() {
               type="text"
               placeholder="Search by name or email..."
               value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
+              onChange={e => setSearchTerm(e.target.value)}
             />
           </div>
 
-          <div className="user-table">
+          {message && <p className="form-note">{message}</p>}
 
+          <div className="user-table">
             <div className="user-table-header">
               <span>NAME</span>
               <span>EMAIL</span>
@@ -145,39 +188,47 @@ function AdminUsers() {
               <span>ACTION</span>
             </div>
 
-            {filteredUsers.map(user => (
-              <div className="user-table-row" key={user.id}>
-                <strong>{user.name}</strong>
+            {loading ? (
+              <p className="no-users-found">Loading users...</p>
+            ) : filteredUsers.map(user => {
+              const accountStatus = user.accountStatus || 'active';
+              const verificationStatus = user.verificationStatus || 'pending';
 
-                <span>{user.email}</span>
+              return (
+                <div className="user-table-row" key={user._id}>
+                  <strong>
+                    {activeTab === 'teams' ? user.teamName || user.name : user.name}
+                  </strong>
 
-                {activeTab === 'teams' && (
-                  <span className={`user-status ${user.status.toLowerCase()}`}>
-                    {user.status}
+                  <span>{user.email}</span>
+
+                  {activeTab === 'teams' && (
+                    <span className={`user-status ${verificationStatus}`}>
+                      {formatStatus(verificationStatus)}
+                    </span>
+                  )}
+
+                  <span className={`user-status ${accountStatus}`}>
+                    {formatStatus(accountStatus)}
                   </span>
-                )}
 
-                <span className={`user-status ${user.accountStatus.toLowerCase()}`}>
-                  {user.accountStatus}
-                </span>
+                  <button
+                    className="user-action-btn"
+                    onClick={() => toggleAccountStatus(user)}
+                  >
+                    {accountStatus === 'active'
+                      ? 'Suspend'
+                      : 'Reactivate'}
+                  </button>
+                </div>
+              );
+            })}
 
-                <button
-                  className="user-action-btn"
-                  onClick={() => toggleAccountStatus(user.id)}
-                >
-                  {user.accountStatus === 'Active' ? 'Suspend' : 'Reactivate'}
-                </button>
-              </div>
-            ))}
-
-            {filteredUsers.length === 0 && (
+            {!loading && filteredUsers.length === 0 && (
               <p className="no-users-found">No users found.</p>
             )}
-
           </div>
-
         </section>
-
       </main>
     </div>
   );

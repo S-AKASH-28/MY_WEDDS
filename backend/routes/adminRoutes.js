@@ -58,6 +58,90 @@ router.get('/teams', async (req, res) => {
   }
 });
 
+// GET ALL BOOKINGS
+router.get('/bookings', async (req, res) => {
+  try {
+    const bookings = await Booking.find()
+      .sort({ createdAt: -1 })
+      .populate('clientId', 'name email phone')
+      .lean();
+
+    res.json(bookings);
+  } catch (error) {
+    console.error('Admin bookings error:', error);
+    res.status(500).json({
+      message: 'Failed to load bookings'
+    });
+  }
+});
+
+// GET ALL CLIENTS
+router.get('/clients', async (req, res) => {
+  try {
+    const clients = await User.find({ role: 'client' })
+      .select('-password')
+      .sort({ createdAt: -1 })
+      .lean();
+
+    res.json(clients);
+  } catch (error) {
+    console.error('Admin clients error:', error);
+    res.status(500).json({ message: 'Failed to load clients' });
+  }
+});
+
+// UPDATE USER ACCOUNT STATUS
+router.patch('/users/:id/status', async (req, res) => {
+  try {
+    const { status } = req.body;
+
+    if (!['active', 'suspended', 'inactive'].includes(status)) {
+      return res.status(400).json({
+        message: 'Invalid account status'
+      });
+    }
+
+    const user = await User.findOne({
+      _id: req.params.id,
+      role: { $in: ['team', 'client'] }
+    });
+
+    if (!user) {
+      return res.status(404).json({
+        message: 'User not found'
+      });
+    }
+
+    if (user.role === 'team' && !['active', 'suspended'].includes(status)) {
+      return res.status(400).json({
+        message: 'Invalid status for event team'
+      });
+    }
+
+    if (user.role === 'client' && !['active', 'inactive'].includes(status)) {
+      return res.status(400).json({
+        message: 'Invalid status for client'
+      });
+    }
+
+    user.accountStatus = status;
+    await user.save();
+
+    res.json({
+      message: 'Account status updated successfully',
+      user: {
+        id: user._id,
+        accountStatus: user.accountStatus
+      }
+    });
+  } catch (error) {
+    console.error('Account status update error:', error);
+    res.status(500).json({
+      message: 'Failed to update account status'
+    });
+  }
+});
+
 // UPDATE TEAM VERIFICATION STATUS
 router.patch('/teams/:id/verification', async (req, res) => {
   try {

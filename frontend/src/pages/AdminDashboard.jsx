@@ -111,9 +111,13 @@ function AdminDashboard() {
         <div className="sidebar-bottom">
           <p>ADMINISTRATOR</p>
           <strong>MY WEDDS Admin</strong>
-          <button type="button" onClick={handleLogout}>
-            Sign out
-          </button>
+         <button
+  type="button"
+  className="admin-logout-btn"
+  onClick={handleLogout}
+>
+  Sign out
+</button>
         </div>
 
       </aside>

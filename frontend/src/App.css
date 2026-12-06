@@ -1069,6 +1069,25 @@
   border-top: 1px solid #eae3dc;
   padding: 22px 10px 5px;
 }
+.sidebar-bottom .admin-logout-btn {
+  display: block;
+  width: 100%;
+  margin-top: 14px;
+  padding: 11px 16px;
+  border: 1px solid #a98276;
+  border-radius: 8px;
+  background: #a98276;
+  color: #fff;
+  font-size: 13px;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.sidebar-bottom .admin-logout-btn:hover {
+  background: transparent;
+  color: #a98276;
+}
 
 .sidebar-bottom p {
   color: #a99a90;

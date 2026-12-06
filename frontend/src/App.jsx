@@ -24,6 +24,7 @@ import TeamMessages from './pages/TeamMessages'
 import TeamReviews from './pages/TeamReviews'
 import AdminUsers from './pages/AdminUsers'
 import ProtectedRoute from './components/ProtectedRoute'
+import AdminBookings from './pages/AdminBookings'
 
 function App() {
   return (
@@ -37,11 +38,44 @@ function App() {
           <Route path="/explore-teams" element={<ExploreTeams />} />
           <Route path="/team/:id" element={<TeamProfile />} />
 
-          {/* Admin Pages - protection will be added separately */}
-          <Route path="/admin/login" element={<AdminLogin />} />
-          <Route path="/admin/dashboard" element={<AdminDashboard />} />
-          <Route path="/admin/verifications" element={<TeamVerification />} />
-          <Route path="/admin/users" element={<AdminUsers />} />
+          {/* Admin Pages */}
+<Route path="/admin/login" element={<AdminLogin />} />
+
+<Route
+  path="/admin/dashboard"
+  element={
+    <ProtectedRoute allowedRole="admin">
+      <AdminDashboard />
+    </ProtectedRoute>
+  }
+/>
+
+<Route
+  path="/admin/verifications"
+  element={
+    <ProtectedRoute allowedRole="admin">
+      <TeamVerification />
+    </ProtectedRoute>
+  }
+/>
+
+<Route
+  path="/admin/users"
+  element={
+    <ProtectedRoute allowedRole="admin">
+      <AdminUsers />
+    </ProtectedRoute>
+  }
+/>
+
+<Route
+  path="/admin/bookings"
+  element={
+    <ProtectedRoute allowedRole="admin">
+      <AdminBookings />
+    </ProtectedRoute>
+  }
+/>
 
           {/* Client Pages */}
           <Route
