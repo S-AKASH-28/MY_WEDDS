@@ -1,9 +1,11 @@
-import { useState } from 'react';
+
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { apiRequest } from '../utils/api';
 
 function TeamBusinessProfile() {
   const [profile, setProfile] = useState({
-    teamName: 'Rose Events',
+    teamName: '',
     ownerName: '',
     email: '',
     phone: '',
@@ -11,8 +13,43 @@ function TeamBusinessProfile() {
     category: 'Wedding Decoration',
     experience: '',
     startingPrice: '',
-    description: ''
+    description: '',
+    verificationStatus: 'pending'
   });
+
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [message, setMessage] = useState('');
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    const loadProfile = async () => {
+      try {
+        const data = await apiRequest('/users/business-profile');
+
+        const user = data.user;
+
+        setProfile({
+          teamName: user.teamName || '',
+          ownerName: user.name || '',
+          email: user.email || '',
+          phone: user.phone || '',
+          location: user.businessLocation || '',
+          category: user.category || 'Wedding Decoration',
+          experience: user.experience ?? '',
+          startingPrice: user.startingPrice ?? '',
+          description: user.description || '',
+          verificationStatus: user.verificationStatus || 'pending'
+        });
+      } catch (err) {
+        setError(err.message);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadProfile();
+  }, []);
 
   const handleChange = (event) => {
     const { name, value } = event.target;
@@ -23,10 +60,52 @@ function TeamBusinessProfile() {
     }));
   };
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
-    alert('Business profile updated successfully!');
+
+    setSaving(true);
+    setMessage('');
+    setError('');
+
+    try {
+      const data = await apiRequest('/users/business-profile', {
+        method: 'PUT',
+        body: JSON.stringify({
+          teamName: profile.teamName,
+          phone: profile.phone,
+          businessLocation: profile.location,
+          category: profile.category,
+          experience: Number(profile.experience) || 0,
+          startingPrice: Number(profile.startingPrice) || 0,
+          description: profile.description
+        })
+      });
+
+      const user = data.user;
+
+      setProfile(current => ({
+        ...current,
+        teamName: user.teamName,
+        phone: user.phone,
+        location: user.businessLocation,
+        category: user.category,
+        experience: user.experience,
+        startingPrice: user.startingPrice,
+        description: user.description,
+        verificationStatus: user.verificationStatus
+      }));
+
+      setMessage('Business profile updated successfully!');
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSaving(false);
+    }
   };
+
+  if (loading) {
+    return <div className="business-profile-page">Loading business profile...</div>;
+  }
 
   return (
     <div className="business-profile-page">
@@ -50,9 +129,11 @@ function TeamBusinessProfile() {
         <div className="business-profile-status">
           <div>
             <strong>Verification Status</strong>
-            <p>Your business verification is currently pending.</p>
+            <p>Your business verification status.</p>
           </div>
-          <span>Pending Verification</span>
+          <span>
+            {profile.verificationStatus.replaceAll('-', ' ')}
+          </span>
         </div>
 
         <form className="business-profile-card" onSubmit={handleSubmit}>
@@ -61,6 +142,9 @@ function TeamBusinessProfile() {
           <p className="business-section-description">
             Basic details about your event management team.
           </p>
+
+          {message && <p className="success-message">{message}</p>}
+          {error && <p className="error-message">{error}</p>}
 
           <div className="business-form-grid">
 
@@ -77,11 +161,8 @@ function TeamBusinessProfile() {
             <div className="business-field">
               <label>Owner Name</label>
               <input
-                name="ownerName"
                 value={profile.ownerName}
-                onChange={handleChange}
-                placeholder="Enter owner name"
-                required
+                readOnly
               />
             </div>
 
@@ -89,11 +170,8 @@ function TeamBusinessProfile() {
               <label>Email Address</label>
               <input
                 type="email"
-                name="email"
                 value={profile.email}
-                onChange={handleChange}
-                placeholder="Enter business email"
-                required
+                readOnly
               />
             </div>
 
@@ -173,7 +251,9 @@ function TeamBusinessProfile() {
           </div>
 
           <div className="business-profile-actions">
-            <button type="submit">Save Business Profile</button>
+            <button type="submit" disabled={saving}>
+              {saving ? 'Saving...' : 'Save Business Profile'}
+            </button>
             <Link to="/team-dashboard">Back to Dashboard</Link>
           </div>
 

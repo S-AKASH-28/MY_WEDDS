@@ -1,57 +1,109 @@
-import { useState } from 'react';
+
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { apiRequest } from '../utils/api';
 import './TeamGallery.css';
+
+const BACKEND_URL = 'http://localhost:5000';
 
 function TeamGallery() {
   const [media, setMedia] = useState([]);
   const [title, setTitle] = useState('');
   const [category, setCategory] = useState('Wedding');
   const [description, setDescription] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [uploading, setUploading] = useState(false);
+  const [message, setMessage] = useState('');
+  const [error, setError] = useState('');
 
-  const handleUpload = (event) => {
+  const fileInput = useRef(null);
+
+  useEffect(() => {
+    loadGallery();
+  }, []);
+
+  const loadGallery = async () => {
+    try {
+      const data = await apiRequest('/users/gallery');
+      setMedia(data.gallery || []);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleUpload = async (event) => {
     event.preventDefault();
 
-    const fileInput = document.getElementById('gallery-file');
-    const file = fileInput.files[0];
+    const file = fileInput.current?.files[0];
 
     if (!file) {
-      alert('Please select a photo or video.');
+      setError('Please select a photo or video.');
       return;
     }
 
     if (!file.type.startsWith('image/') && !file.type.startsWith('video/')) {
-      alert('Please select a valid image or video.');
+      setError('Please select a valid image or video.');
       return;
     }
 
-    const mediaUrl = URL.createObjectURL(file);
+    if (file.size > 50 * 1024 * 1024) {
+      setError('File size must be less than 50 MB.');
+      return;
+    }
 
-    const newMedia = {
-      id: Date.now(),
-      title,
-      category,
-      description,
-      type: file.type.startsWith('image/') ? 'image' : 'video',
-      url: mediaUrl,
-      fileName: file.name
-    };
+    const formData = new FormData();
+    formData.append('media', file);
+    formData.append('title', title);
+    formData.append('category', category);
+    formData.append('description', description);
 
-    setMedia(current => [...current, newMedia]);
+    setUploading(true);
+    setError('');
+    setMessage('');
 
-    setTitle('');
-    setCategory('Wedding');
-    setDescription('');
-    fileInput.value = '';
+    try {
+      const data = await apiRequest('/users/gallery', {
+        method: 'POST',
+        body: formData
+      });
+
+      setMedia(data.gallery);
+      setTitle('');
+      setCategory('Wedding');
+      setDescription('');
+
+      if (fileInput.current) {
+        fileInput.current.value = '';
+      }
+
+      setMessage('Media uploaded successfully!');
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setUploading(false);
+    }
   };
 
-  const deleteMedia = (id) => {
-    setMedia(current => {
-      const item = current.find(mediaItem => mediaItem.id === id);
+  const deleteMedia = async (id) => {
+    if (!window.confirm('Are you sure you want to delete this media?')) {
+      return;
+    }
 
-      if (item) URL.revokeObjectURL(item.url);
+    setError('');
+    setMessage('');
 
-      return current.filter(mediaItem => mediaItem.id !== id);
-    });
+    try {
+      const data = await apiRequest(`/users/gallery/${id}`, {
+        method: 'DELETE'
+      });
+
+      setMedia(data.gallery);
+      setMessage('Media deleted successfully!');
+    } catch (err) {
+      setError(err.message);
+    }
   };
 
   return (
@@ -74,6 +126,9 @@ function TeamGallery() {
             <span>Share your previous events and creative work with clients.</span>
           </div>
         </div>
+
+        {message && <p className="success-message">{message}</p>}
+        {error && <p className="error-message">{error}</p>}
 
         <form className="gallery-upload-form" onSubmit={handleUpload}>
 
@@ -120,20 +175,24 @@ function TeamGallery() {
             <div className="gallery-field gallery-full-width">
               <label>Select Photo or Video</label>
               <input
-                id="gallery-file"
+                ref={fileInput}
                 type="file"
                 accept="image/*,video/*"
                 required
               />
               <span className="gallery-file-hint">
-                Supported formats depend on your browser. Choose an image or video file.
+                Select an image or video. Maximum file size: 50 MB.
               </span>
             </div>
 
           </div>
 
-          <button type="submit" className="gallery-upload-button">
-            + Upload to Gallery
+          <button
+            type="submit"
+            className="gallery-upload-button"
+            disabled={uploading}
+          >
+            {uploading ? 'Uploading...' : '+ Upload to Gallery'}
           </button>
 
         </form>
@@ -147,17 +206,25 @@ function TeamGallery() {
             </div>
           </div>
 
-          {media.length > 0 ? (
+          {loading ? (
+            <p>Loading gallery...</p>
+          ) : media.length > 0 ? (
             <div className="gallery-grid">
 
               {media.map(item => (
-                <div className="gallery-card" key={item.id}>
+                <div className="gallery-card" key={item._id}>
 
                   <div className="gallery-media">
                     {item.type === 'image' ? (
-                      <img src={item.url} alt={item.title} />
+                      <img
+                        src={`${BACKEND_URL}${item.url}`}
+                        alt={item.title}
+                      />
                     ) : (
-                      <video src={item.url} controls />
+                      <video
+                        src={`${BACKEND_URL}${item.url}`}
+                        controls
+                      />
                     )}
                   </div>
 
@@ -166,7 +233,7 @@ function TeamGallery() {
                     <h3>{item.title}</h3>
                     <p>{item.description}</p>
 
-                    <button onClick={() => deleteMedia(item.id)}>
+                    <button onClick={() => deleteMedia(item._id)}>
                       Delete Media
                     </button>
                   </div>

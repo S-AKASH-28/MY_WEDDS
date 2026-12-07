@@ -1,85 +1,65 @@
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useFavourites } from '../context/FavouriteContext';
+import { apiRequest } from '../utils/api';
 
 function ExploreTeams() {
-  
   const { toggleFavourite, isFavourite } = useFavourites();
-  const [search, setSearch] = useState('')
-  const [category, setCategory] = useState('All')
-  const [budget, setBudget] = useState('All')
 
-  const teams = [
-    {
-      id: 1,
-      name: 'Rose Events',
-      category: 'Decoration',
-      location: 'Kochi',
-      price: 25000,
-      rating: 4.8,
-      image: '/images/team-decoration.jpg',
-      description: 'Beautiful wedding decorations and event styling.'
-    },
-    {
-      id: 2,
-      name: 'Dream Weddings',
-      category: 'Photography',
-      location: 'Kozhikode',
-      price: 18000,
-      rating: 4.9,
-      image: '/images/team-photography.jpg',
-      description: 'Capturing your special moments with creativity.'
-    },
-    {
-      id: 3,
-      name: 'Golden Moments',
-      category: 'Catering',
-      location: 'Thrissur',
-      price: 35000,
-      rating: 4.7,
-      image: '/images/team-catering.jpg',
-      description: 'Delicious food and memorable catering services.'
-    },
-    {
-      id: 4,
-      name: 'Blissful Celebrations',
-      category: 'Event Planning',
-      location: 'Malappuram',
-      price: 40000,
-      rating: 4.9,
-      image: '/images/team-planning.jpg',
-      description: 'Complete event planning for your celebrations.'
-    }
-  ]
+  const [search, setSearch] = useState('');
+  const [category, setCategory] = useState('All');
+  const [budget, setBudget] = useState('All');
+  const [teams, setTeams] = useState([]);
+  const [loading, setLoading] = useState(true);
 
+  // Fetch registered teams from MongoDB
+  useEffect(() => {
+    apiRequest('/users/public-teams')
+      .then(data => {
+        setTeams(data.teams || []);
+      })
+      .catch(error => {
+        console.error('Failed to load teams:', error.message);
+      })
+      .finally(() => {
+        setLoading(false);
+      });
+  }, []);
+
+  // Search and filter teams
   const filteredTeams = teams.filter(team => {
+    const name = team.teamName || team.name || '';
+    const categoryName = team.category || '';
+    const location = team.businessLocation || '';
+
     const matchesSearch =
-      team.name.toLowerCase().includes(search.toLowerCase()) ||
-      team.category.toLowerCase().includes(search.toLowerCase()) ||
-      team.location.toLowerCase().includes(search.toLowerCase())
+      name.toLowerCase().includes(search.toLowerCase()) ||
+      categoryName.toLowerCase().includes(search.toLowerCase()) ||
+      location.toLowerCase().includes(search.toLowerCase());
 
     const matchesCategory =
-      category === 'All' || team.category === category
+      category === 'All' || categoryName === category;
+
+    const price = Number(team.startingPrice || 0);
 
     const matchesBudget =
       budget === 'All' ||
-      (budget === 'Under 25000' && team.price < 25000) ||
-      (budget === '25000-40000' && team.price >= 25000 && team.price <= 40000) ||
-      (budget === 'Above 40000' && team.price > 40000)
+      (budget === 'Under 25000' && price < 25000) ||
+      (budget === '25000-40000' && price >= 25000 && price <= 40000) ||
+      (budget === 'Above 40000' && price > 40000);
 
-    return matchesSearch && matchesCategory && matchesBudget
-  })
+    return matchesSearch && matchesCategory && matchesBudget;
+  });
 
   return (
     <div className="explore-page">
 
       {/* Navigation */}
-
       <nav className="explore-navbar">
-        <a href="/" className="explore-logo">
+        <Link to="/" className="explore-logo">
           MY <span>WEDDS</span>
-        </a>
+        </Link>
 
         <div className="explore-nav-links">
           <Link to="/">Home</Link>
@@ -90,10 +70,11 @@ function ExploreTeams() {
       </nav>
 
       {/* Heading */}
-
       <section className="explore-heading">
         <p className="section-tag">FIND YOUR PERFECT TEAM</p>
-        <h1>Meet the people behind <span>your special day.</span></h1>
+        <h1>
+          Meet the people behind <span>your special day.</span>
+        </h1>
         <p>
           Discover talented event professionals who can bring
           your celebration to life.
@@ -101,7 +82,6 @@ function ExploreTeams() {
       </section>
 
       {/* Search */}
-
       <section className="explore-search">
         <input
           type="text"
@@ -112,7 +92,6 @@ function ExploreTeams() {
       </section>
 
       {/* Filters */}
-
       <section className="explore-filters">
 
         <div>
@@ -122,8 +101,8 @@ function ExploreTeams() {
             onChange={event => setCategory(event.target.value)}
           >
             <option value="All">All Services</option>
+            <option value="Wedding Decoration">Wedding Decoration</option>
             <option value="Photography">Photography</option>
-            <option value="Decoration">Decoration</option>
             <option value="Catering">Catering</option>
             <option value="Event Planning">Event Planning</option>
           </select>
@@ -145,80 +124,107 @@ function ExploreTeams() {
       </section>
 
       {/* Team Cards */}
-
       <section className="explore-results">
 
         <div className="explore-results-heading">
           <h2>Explore Event Teams</h2>
-          <p>{filteredTeams.length} teams found</p>
+          <p>{loading ? 'Loading...' : `${filteredTeams.length} teams found`}</p>
         </div>
 
-        <div className="team-grid">
+        {loading && <p>Loading event teams...</p>}
 
-          {filteredTeams.map(team => (
+        {!loading && (
+          <div className="team-grid">
 
-            <div className="explore-team-card" key={team.id}>
+            {filteredTeams.map(team => {
+              const teamName = team.teamName || team.name;
+              const teamPrice = Number(team.startingPrice || 0);
 
-              <div className="team-card-image">
-                <img src={team.image} alt={team.name} />
+              const teamImage = team.gallery?.find(
+                item => item.type === 'image'
+              )?.url;
 
-                <button
-                className={`favourite-toggle ${isFavourite(team.id) ? 'active' : ''}`}
-                onClick={() => toggleFavourite(team)}
-                type="button"
-                title="Add or remove favourite"
-              >
-                {isFavourite(team.id) ? '♥' : '♡'}
-              </button>
-              </div>
+              return (
+                <div className="explore-team-card" key={team._id}>
 
-              <div className="team-card-content">
+                  <div className="team-card-image">
+                    {teamImage ? (
+                      <img
+                        src={`http://localhost:5000${teamImage}`}
+                        alt={teamName}
+                      />
+                    ) : (
+                      <div className="team-image-placeholder">
+                        MY WEDDS
+                      </div>
+                    )}
 
-                <div className="team-card-category">
-                  {team.category}
-                </div>
-
-                <h3>{team.name}</h3>
-
-                <p className="team-location">
-                  {team.location}
-                </p>
-
-                <p className="team-description">
-                  {team.description}
-                </p>
-
-                <div className="team-card-bottom">
-                  <div>
-                    <span>Starting from</span>
-                    <strong>₹{team.price.toLocaleString('en-IN')}</strong>
+                    <button
+                      className={`favourite-toggle ${
+                        isFavourite(team._id) ? 'active' : ''
+                      }`}
+                      onClick={() => toggleFavourite({
+                        ...team,
+                        id: team._id,
+                        name: teamName
+                      })}
+                      type="button"
+                      title="Add or remove favourite"
+                    >
+                      {isFavourite(team._id) ? '♥' : '♡'}
+                    </button>
                   </div>
 
-                  <span className="team-rating">★ {team.rating}</span>
+                  <div className="team-card-content">
+
+                    <div className="team-card-category">
+                      {team.category || 'Event Services'}
+                    </div>
+
+                    <h3>{teamName}</h3>
+
+                    <p className="team-location">
+                      {team.businessLocation || 'Location not provided'}
+                    </p>
+
+                    <p className="team-description">
+                      {team.description || 'Contact this team to learn more about their services.'}
+                    </p>
+
+                    <div className="team-card-bottom">
+                      <div>
+                        <span>Starting from</span>
+                        <strong>
+                          ₹{teamPrice.toLocaleString('en-IN')}
+                        </strong>
+                      </div>
+                    </div>
+
+                    <Link
+                      to={`/team/${team._id}`}
+                      className="view-profile-btn"
+                    >
+                      View Profile
+                    </Link>
+
+                  </div>
                 </div>
+              );
+            })}
 
-                <Link to={`/team/${team.id}`} className="view-profile-btn">
-                 View Profile
-                </Link>
+            {filteredTeams.length === 0 && (
+              <p className="no-teams">
+                No verified teams found. Please try again later or change your filters.
+              </p>
+            )}
 
-              </div>
-
-            </div>
-
-          ))}
-
-          {filteredTeams.length === 0 && (
-            <p className="no-teams">
-              No teams found. Try changing your search or filters.
-            </p>
-          )}
-
-        </div>
+          </div>
+        )}
 
       </section>
 
     </div>
-  )
+  );
 }
 
-export default ExploreTeams
+export default ExploreTeams;

@@ -1,31 +1,36 @@
-import { useState } from 'react';
+
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { apiRequest } from '../utils/api';
 
 function TeamServices() {
-  const [services, setServices] = useState([
-    {
-      id: 1,
-      name: 'Wedding Decoration',
-      description: 'Beautiful stage, entrance and venue decorations.',
-      price: '25000',
-      available: true
-    },
-    {
-      id: 2,
-      name: 'Engagement Decoration',
-      description: 'Elegant decoration for engagement ceremonies.',
-      price: '15000',
-      available: true
-    }
-  ]);
-
+  const [services, setServices] = useState([]);
   const [showForm, setShowForm] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [message, setMessage] = useState('');
+  const [error, setError] = useState('');
 
   const [newService, setNewService] = useState({
     name: '',
     description: '',
     price: ''
   });
+
+  useEffect(() => {
+    loadServices();
+  }, []);
+
+  const loadServices = async () => {
+    try {
+      const data = await apiRequest('/users/services');
+      setServices(data.services || []);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleChange = (event) => {
     const { name, value } = event.target;
@@ -36,42 +41,74 @@ function TeamServices() {
     }));
   };
 
-  const addService = (event) => {
+  const addService = async (event) => {
     event.preventDefault();
+    setSaving(true);
+    setError('');
+    setMessage('');
 
-    setServices(current => [
-      ...current,
-      {
-        id: Date.now(),
-        ...newService,
-        available: true
-      }
-    ]);
+    try {
+      const data = await apiRequest('/users/services', {
+        method: 'POST',
+        body: JSON.stringify({
+          ...newService,
+          price: Number(newService.price)
+        })
+      });
 
-    setNewService({
-      name: '',
-      description: '',
-      price: ''
-    });
-
-    setShowForm(false);
+      setServices(data.services);
+      setNewService({ name: '', description: '', price: '' });
+      setShowForm(false);
+      setMessage('Service added successfully!');
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSaving(false);
+    }
   };
 
-  const toggleAvailability = (id) => {
-    setServices(current =>
-      current.map(service =>
-        service.id === id
-          ? { ...service, available: !service.available }
-          : service
-      )
-    );
+  const toggleAvailability = async (service) => {
+    setError('');
+    setMessage('');
+
+    try {
+      const data = await apiRequest(`/users/services/${service._id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({
+          available: !service.available
+        })
+      });
+
+      setServices(data.services);
+      setMessage('Service availability updated!');
+    } catch (err) {
+      setError(err.message);
+    }
   };
 
-  const deleteService = (id) => {
-    setServices(current =>
-      current.filter(service => service.id !== id)
-    );
+  const deleteService = async (id) => {
+    if (!window.confirm('Are you sure you want to delete this service?')) {
+      return;
+    }
+
+    setError('');
+    setMessage('');
+
+    try {
+      const data = await apiRequest(`/users/services/${id}`, {
+        method: 'DELETE'
+      });
+
+      setServices(data.services);
+      setMessage('Service deleted successfully!');
+    } catch (err) {
+      setError(err.message);
+    }
   };
+
+  if (loading) {
+    return <div className="team-services-page">Loading services...</div>;
+  }
 
   return (
     <div className="team-services-page">
@@ -97,6 +134,9 @@ function TeamServices() {
             + Add New Service
           </button>
         </div>
+
+        {message && <p className="success-message">{message}</p>}
+        {error && <p className="error-message">{error}</p>}
 
         {showForm && (
           <form className="service-add-form" onSubmit={addService}>
@@ -141,7 +181,10 @@ function TeamServices() {
             </div>
 
             <div className="service-form-actions">
-              <button type="submit">Save Service</button>
+              <button type="submit" disabled={saving}>
+                {saving ? 'Saving...' : 'Save Service'}
+              </button>
+
               <button
                 type="button"
                 className="service-cancel-button"
@@ -166,10 +209,9 @@ function TeamServices() {
         </div>
 
         <div className="team-services-list">
-
           {services.length > 0 ? (
             services.map(service => (
-              <div className="team-service-card" key={service.id}>
+              <div className="team-service-card" key={service._id}>
 
                 <div className="service-card-top">
                   <div>
@@ -191,15 +233,13 @@ function TeamServices() {
                   </div>
 
                   <div className="service-card-actions">
-                    <button
-                      onClick={() => toggleAvailability(service.id)}
-                    >
+                    <button onClick={() => toggleAvailability(service)}>
                       {service.available ? 'Disable' : 'Enable'}
                     </button>
 
                     <button
                       className="service-delete-button"
-                      onClick={() => deleteService(service.id)}
+                      onClick={() => deleteService(service._id)}
                     >
                       Delete
                     </button>
@@ -214,7 +254,6 @@ function TeamServices() {
               <p>Add your first service to showcase your offerings.</p>
             </div>
           )}
-
         </div>
 
       </main>
