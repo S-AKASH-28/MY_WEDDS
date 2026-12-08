@@ -1,69 +1,67 @@
+
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { apiRequest } from '../utils/api';
 import './TeamBookings.css';
 
 function TeamBookings() {
-  
-const [bookings, setBookings] = useState([]);
-const [loading, setLoading] = useState(true);
-const [error, setError] = useState('');
+  const [bookings, setBookings] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
-useEffect(() => {
-  const loadBookings = async () => {
+  useEffect(() => {
+    const loadBookings = async () => {
+      try {
+        const data = await apiRequest('/bookings/team-requests');
+
+        const formattedBookings = data.map(request => ({
+          id: request._id,
+          client: request.clientId?.name || 'Unknown Client',
+          clientEmail: request.clientId?.email || '',
+          event: request.eventType,
+          date: new Date(request.eventDate).toLocaleDateString('en-IN', {
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric'
+          }),
+          location: request.eventLocation,
+          guests: request.guests,
+          budget: `₹${Number(request.budget).toLocaleString('en-IN')}`,
+          service: request.eventType,
+          message: request.requirements || 'No additional requirements provided.',
+          status: request.status
+        }));
+
+        setBookings(formattedBookings);
+      } catch (err) {
+        setError(err.message);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadBookings();
+  }, []);
+
+  const updateStatus = async (id, newStatus) => {
     try {
-      const data = await apiRequest('/bookings/team-requests');
+      await apiRequest(`/bookings/${id}/status`, {
+        method: 'PATCH',
+        body: JSON.stringify({ status: newStatus })
+      });
 
-      const formattedBookings = data.map(request => ({
-        id: request._id,
-        client: request.clientId?.name || 'Unknown Client',
-        clientEmail: request.clientId?.email || '',
-        event: request.eventType,
-        date: new Date(request.eventDate).toLocaleDateString('en-IN', {
-          day: 'numeric',
-          month: 'long',
-          year: 'numeric'
-        }),
-        location: request.eventLocation,
-        guests: request.guests,
-        budget: `₹${Number(request.budget).toLocaleString('en-IN')}`,
-        service: 'New Booking Enquiry',
-        message: request.requirements || 'No additional requirements provided.',
-        status: request.status
-      }));
-
-      setBookings(formattedBookings);
+      setBookings(current =>
+        current.map(booking =>
+          booking.id === id
+            ? { ...booking, status: newStatus }
+            : booking
+        )
+      );
     } catch (err) {
       setError(err.message);
-    } finally {
-      setLoading(false);
+      alert(err.message);
     }
   };
-
-  loadBookings();
-}, []);
-
-
- const updateStatus = async (id, newStatus) => {
-  try {
-    await apiRequest(`/bookings/${id}/status`, {
-      method: 'PATCH',
-      body: JSON.stringify({ status: newStatus })
-    });
-
-    setBookings(current =>
-      current.map(booking =>
-        booking.id === id
-          ? { ...booking, status: newStatus }
-          : booking
-      )
-    );
-
-  } catch (err) {
-    setError(err.message);
-    alert(err.message);
-  }
-};
 
   const pendingCount = bookings.filter(
     booking => booking.status === 'Pending'
@@ -75,6 +73,10 @@ useEffect(() => {
 
   const rejectedCount = bookings.filter(
     booking => booking.status === 'Rejected'
+  ).length;
+
+  const completedCount = bookings.filter(
+    booking => booking.status === 'Completed'
   ).length;
 
   return (
@@ -116,6 +118,11 @@ useEffect(() => {
           </div>
 
           <div className="booking-summary-card">
+            <span>Completed</span>
+            <h2>{completedCount}</h2>
+          </div>
+
+          <div className="booking-summary-card">
             <span>Rejected</span>
             <h2>{rejectedCount}</h2>
           </div>
@@ -127,10 +134,10 @@ useEffect(() => {
           <h2>Incoming Requests</h2>
 
           {loading ? (
-  <p>Loading booking requests...</p>
-) : error ? (
-  <p>{error}</p>
-) : bookings.length > 0 ? (
+            <p>Loading booking requests...</p>
+          ) : error ? (
+            <p>{error}</p>
+          ) : bookings.length > 0 ? (
             <div className="booking-requests-list">
 
               {bookings.map(booking => (
@@ -144,9 +151,11 @@ useEffect(() => {
                       </span>
 
                       <h3>{booking.client}</h3>
+
                       {booking.clientEmail && (
-  <p>{booking.clientEmail}</p>
-)}
+                        <p>{booking.clientEmail}</p>
+                      )}
+
                       <p>{booking.service}</p>
                     </div>
 
@@ -203,6 +212,23 @@ useEffect(() => {
                       </button>
 
                     </div>
+                  )}
+
+                  {booking.status === 'Accepted' && (
+                    <div className="booking-actions">
+                      <button
+                        className="booking-accept-button"
+                        onClick={() => updateStatus(booking.id, 'Completed')}
+                      >
+                        Mark as Completed
+                      </button>
+                    </div>
+                  )}
+
+                  {booking.status === 'Completed' && (
+                    <p className="booking-completed-message">
+                      Event completed successfully.
+                    </p>
                   )}
 
                 </div>

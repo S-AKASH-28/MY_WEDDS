@@ -7,14 +7,12 @@ function TeamDashboard() {
   const navigate = useNavigate();
   const [user, setUser] = useState(null);
 
-  // Logout
   const handleLogout = () => {
     localStorage.removeItem('myWeddsToken');
     localStorage.removeItem('myWeddsUser');
     navigate('/login');
   };
 
-  // Fetch logged-in team details
   useEffect(() => {
     apiRequest('/users/me')
       .then(data => {
@@ -45,7 +43,6 @@ function TeamDashboard() {
           <Link to="/team-services">Services & Packages</Link>
           <Link to="/team-gallery">Photo & Video Gallery</Link>
           <Link to="/team-bookings">Booking Requests</Link>
-          <Link to="/team-messages">Messages</Link>
           <Link to="/team-reviews">Reviews</Link>
 
           <button
@@ -121,7 +118,6 @@ function TeamDashboard() {
             <Link to="/team-services">+ Add Services & Packages</Link>
             <Link to="/team-gallery">+ Upload Event Photos</Link>
             <Link to="/team-bookings">View Booking Requests</Link>
-            <Link to="/team-messages">Check Messages</Link>
           </div>
 
         </section>

@@ -5,17 +5,25 @@ import { apiRequest } from '../utils/api';
 
 function MyBookings() {
   const [bookings, setBookings] = useState([]);
+  const [reviewedBookings, setReviewedBookings] = useState([]);
+  const [reviews, setReviews] = useState({});
+  const [ratings, setRatings] = useState({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [reviewMessage, setReviewMessage] = useState('');
 
   useEffect(() => {
     const loadBookings = async () => {
       try {
-        const data = await apiRequest('/bookings/my-bookings');
+        const [bookingData, reviewData] = await Promise.all([
+          apiRequest('/bookings/my-bookings'),
+          apiRequest('/reviews/my-reviews')
+        ]);
 
-        const formattedBookings = data.map(request => ({
+        const formattedBookings = bookingData.map(request => ({
           id: request._id,
           team: request.teamName,
+          teamUserId: request.teamUserId,
           service: request.eventType,
           date: new Date(request.eventDate).toLocaleDateString('en-IN', {
             day: 'numeric',
@@ -29,6 +37,7 @@ function MyBookings() {
         }));
 
         setBookings(formattedBookings);
+        setReviewedBookings(reviewData.map(review => review.bookingId));
       } catch (err) {
         setError(err.message);
       } finally {
@@ -38,7 +47,8 @@ function MyBookings() {
 
     loadBookings();
   }, []);
-    const cancelBooking = async (id) => {
+
+  const cancelBooking = async (id) => {
     const confirmed = window.confirm(
       'Are you sure you want to cancel this booking?'
     );
@@ -57,6 +67,43 @@ function MyBookings() {
             : booking
         )
       );
+    } catch (err) {
+      alert(err.message);
+    }
+  };
+
+  const submitReview = async (bookingId) => {
+    const rating = ratings[bookingId];
+    const comment = reviews[bookingId]?.trim();
+
+    if (!rating) {
+      alert('Please select a star rating.');
+      return;
+    }
+
+    if (!comment) {
+      alert('Please write your review.');
+      return;
+    }
+
+    try {
+      const data = await apiRequest('/reviews', {
+        method: 'POST',
+        body: JSON.stringify({
+          bookingId,
+          rating,
+          comment
+        })
+      });
+
+      setReviewedBookings(current => [...current, bookingId]);
+      setReviewMessage(data.message || 'Review submitted successfully!');
+
+      setReviews(current => ({
+        ...current,
+        [bookingId]: ''
+      }));
+
     } catch (err) {
       alert(err.message);
     }
@@ -84,9 +131,9 @@ function MyBookings() {
 
         <div className="booking-summary">
           <div>
-  <span>Cancelled</span>
-  <h2>{bookings.filter(b => b.status === 'Cancelled').length}</h2>
-</div>
+            <span>Cancelled</span>
+            <h2>{bookings.filter(b => b.status === 'Cancelled').length}</h2>
+          </div>
 
           <div>
             <span>Total Bookings</span>
@@ -102,7 +149,6 @@ function MyBookings() {
             <span>Pending</span>
             <h2>{bookings.filter(b => b.status === 'Pending').length}</h2>
           </div>
-
         </div>
 
         <section className="bookings-list">
@@ -135,20 +181,84 @@ function MyBookings() {
               <div className={`booking-status ${booking.status.toLowerCase()}`}>
                 {booking.status}
               </div>
+
               {['Pending', 'Confirmed'].includes(booking.status) && (
-  <button
-    className="cancel-booking-btn"
-    onClick={() => cancelBooking(booking.id)}
-  >
-    Cancel Booking
-  </button>
-)}
+                <button
+                  className="cancel-booking-btn"
+                  onClick={() => cancelBooking(booking.id)}
+                >
+                  Cancel Booking
+                </button>
+              )}
+
+              {booking.status === 'Completed' && (
+                <div className="booking-review-section">
+
+                  {reviewedBookings.includes(booking.id) ? (
+                    <p>✓ You have reviewed this booking.</p>
+                  ) : (
+                    <>
+                      <h3>Share Your Experience</h3>
+
+                      <p>Rate your experience with {booking.team}</p>
+
+                      <div className="review-star-selector">
+                        {[1, 2, 3, 4, 5].map(star => (
+                          <button
+                            key={star}
+                            type="button"
+                            onClick={() =>
+                              setRatings(current => ({
+                                ...current,
+                                [booking.id]: star
+                              }))
+                            }
+                            style={{
+                              color: star <= (ratings[booking.id] || 0)
+                                ? '#d69b35'
+                                : '#aaa',
+                              background: 'none',
+                              border: 'none',
+                              fontSize: '28px',
+                              cursor: 'pointer'
+                            }}
+                          >
+                            ★
+                          </button>
+                        ))}
+                      </div>
+
+                      <textarea
+                        placeholder="Write about your experience..."
+                        value={reviews[booking.id] || ''}
+                        maxLength={1000}
+                        onChange={e =>
+                          setReviews(current => ({
+                            ...current,
+                            [booking.id]: e.target.value
+                          }))
+                        }
+                      />
+
+                      <button
+                        className="cancel-booking-btn"
+                        onClick={() => submitReview(booking.id)}
+                      >
+                        Submit Review
+                      </button>
+                    </>
+                  )}
+
+                </div>
+              )}
 
             </div>
 
           ))}
 
         </section>
+
+        {reviewMessage && <p>{reviewMessage}</p>}
 
         <Link to="/explore-teams" className="find-more-teams">
           Find More Event Teams

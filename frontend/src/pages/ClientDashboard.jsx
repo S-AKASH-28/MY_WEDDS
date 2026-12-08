@@ -13,14 +13,12 @@ function ClientDashboard() {
 
   const { favourites } = useFavourites();
 
-  // Logout
   const handleLogout = () => {
     localStorage.removeItem('myWeddsToken');
     localStorage.removeItem('myWeddsUser');
     navigate('/login');
   };
 
-  // Fetch logged-in user from backend
   useEffect(() => {
     apiRequest('/users/me')
       .then(data => {
@@ -31,7 +29,6 @@ function ClientDashboard() {
       });
   }, []);
 
-  // Load booking requests from localStorage
   useEffect(() => {
     const loadBookings = () => {
       const savedRequests = JSON.parse(
@@ -58,9 +55,6 @@ function ClientDashboard() {
 
   return (
     <div className="client-dashboard">
-
-      {/* Sidebar */}
-
       <aside className="client-sidebar">
         <h2 className="client-logo">MY <span>WEDDS</span></h2>
 
@@ -82,10 +76,6 @@ function ClientDashboard() {
           <Link to="/favourite-teams">
             Favourite Teams
           </Link>
-
-          <Link to="/messages">
-            Messages
-          </Link>
         </nav>
 
         <div className="sidebar-bottom">
@@ -101,10 +91,7 @@ function ClientDashboard() {
         </div>
       </aside>
 
-      {/* Main Content */}
-
       <main className="client-main">
-
         <header className="client-topbar">
           <div>
             <p>Welcome back,</p>
@@ -115,8 +102,6 @@ function ClientDashboard() {
             {user ? user.name.charAt(0).toUpperCase() : 'A'}
           </div>
         </header>
-
-        {/* Welcome Section */}
 
         <section className="client-welcome">
           <div>
@@ -132,10 +117,7 @@ function ClientDashboard() {
           </div>
         </section>
 
-        {/* Statistics */}
-
         <section className="client-stats">
-
           <div className="client-stat-card">
             <p>Total Bookings</p>
             <h2>{totalBookings.toString().padStart(2, '0')}</h2>
@@ -150,10 +132,7 @@ function ClientDashboard() {
             <p>Favourite Teams</p>
             <h2>{favourites.length.toString().padStart(2, '0')}</h2>
           </div>
-
         </section>
-
-        {/* Recent Bookings */}
 
         <section className="client-bookings">
           <div className="client-section-heading">
@@ -162,11 +141,9 @@ function ClientDashboard() {
           </div>
 
           <div className="booking-placeholder">
-
             {bookings.length > 0 ? (
               bookings.slice(-3).reverse().map(booking => (
                 <div className="recent-booking-item" key={booking.id}>
-
                   <div>
                     <h3>{booking.teamName}</h3>
                     <p>{booking.eventType} · {booking.eventDate}</p>
@@ -175,7 +152,6 @@ function ClientDashboard() {
                   <span className={`booking-status ${booking.status.toLowerCase()}`}>
                     {booking.status === 'Accepted' ? 'Confirmed' : booking.status}
                   </span>
-
                 </div>
               ))
             ) : (
@@ -185,10 +161,8 @@ function ClientDashboard() {
                 <Link to="/explore-teams">Find an Event Team</Link>
               </>
             )}
-
           </div>
         </section>
-
       </main>
     </div>
   );

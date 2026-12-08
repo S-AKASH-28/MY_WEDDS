@@ -4,14 +4,14 @@ const mongoose = require('mongoose');
 const router = express.Router();
 
 const Booking = require('../models/Booking');
+const User = require('../models/User');
 const { protect, authorize } = require('../middleware/authMiddleware');
 
 // Create a booking enquiry (Client only)
 router.post('/', protect, authorize('client'), async (req, res) => {
   try {
     const {
-      teamId,
-      teamName,
+      teamUserId,
       eventType,
       eventDate,
       eventLocation,
@@ -20,10 +20,29 @@ router.post('/', protect, authorize('client'), async (req, res) => {
       requirements
     } = req.body;
 
+    if (!mongoose.isValidObjectId(teamUserId)) {
+      return res.status(400).json({
+        message: 'Invalid team ID.'
+      });
+    }
+
+    const team = await User.findOne({
+      _id: teamUserId,
+      role: 'team',
+      accountStatus: 'active',
+      verificationStatus: 'verified'
+    });
+
+    if (!team) {
+      return res.status(404).json({
+        message: 'Team not found or unavailable.'
+      });
+    }
+
     const booking = await Booking.create({
       clientId: req.user._id,
-      teamId,
-      teamName,
+      teamUserId: team._id,
+      teamName: team.teamName || team.name,
       eventType,
       eventDate,
       eventLocation,
@@ -46,7 +65,7 @@ router.post('/', protect, authorize('client'), async (req, res) => {
       booking
     });
   } catch (error) {
-    res.status(500).json({
+    res.status(400).json({
       message: 'Failed to submit booking enquiry.',
       error: error.message
     });
@@ -67,6 +86,7 @@ router.get('/my-bookings', protect, authorize('client'), async (req, res) => {
     });
   }
 });
+
 // Cancel a booking (Client only)
 router.patch('/:id/cancel', protect, authorize('client'), async (req, res) => {
   try {
@@ -105,17 +125,17 @@ router.patch('/:id/cancel', protect, authorize('client'), async (req, res) => {
 // Get booking requests belonging to the logged-in team
 router.get('/team-requests', protect, authorize('team'), async (req, res) => {
   try {
-    if (!req.user.teamName) {
-      return res.status(400).json({
-        message: 'Your team name is not registered.'
-      });
-    }
-
     const bookings = await Booking.find({
-  teamName: req.user.teamName
-})
-  .populate('clientId', 'name email')
-  .sort({ createdAt: -1 });
+      $or: [
+        { teamUserId: req.user._id },
+        {
+          teamUserId: { $exists: false },
+          teamName: req.user.teamName
+        }
+      ]
+    })
+      .populate('clientId', 'name email')
+      .sort({ createdAt: -1 });
 
     res.json(bookings);
   } catch (error) {
@@ -130,15 +150,9 @@ router.patch('/:id/status', protect, authorize('team'), async (req, res) => {
   try {
     const { status } = req.body;
 
-    if (!['Accepted', 'Rejected'].includes(status)) {
+     if (!['Accepted', 'Rejected', 'Completed'].includes(status)) {
       return res.status(400).json({
         message: 'Invalid booking status.'
-      });
-    }
-
-    if (!req.user.teamName) {
-      return res.status(400).json({
-        message: 'Your team name is not registered.'
       });
     }
 
@@ -150,8 +164,16 @@ router.patch('/:id/status', protect, authorize('team'), async (req, res) => {
 
     const booking = await Booking.findOne({
       _id: req.params.id,
-      teamName: req.user.teamName,
-      status: 'Pending'
+      status: status === 'Completed'
+         ? 'Accepted'
+         : 'Pending',
+      $or: [
+        { teamUserId: req.user._id },
+        {
+          teamUserId: { $exists: false },
+          teamName: req.user.teamName
+        }
+      ]
     });
 
     if (!booking) {

@@ -1,30 +1,28 @@
 
-import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
 
-import Home from './pages/Home'
-import Login from './pages/Login'
-import Signup from './pages/Signup'
-import AdminLogin from './pages/AdminLogin'
-import AdminDashboard from './pages/AdminDashboard'
-import TeamVerification from './pages/TeamVerification'
-import ExploreTeams from './pages/ExploreTeams'
-import TeamProfile from './pages/TeamProfile'
-import ClientDashboard from './pages/ClientDashboard'
-import MyBookings from './pages/MyBookings'
-import FavouriteTeams from './pages/FavouriteTeams'
-import { FavouriteProvider } from './context/FavouriteContext'
-import Messages from './pages/Messages'
-import MyProfile from './pages/MyProfile'
-import TeamDashboard from './pages/TeamDashboard'
-import TeamBusinessProfile from './pages/TeamBusinessProfile'
-import TeamServices from './pages/TeamServices'
-import TeamGallery from './pages/TeamGallery'
-import TeamBookings from './pages/TeamBookings'
-import TeamMessages from './pages/TeamMessages'
-import TeamReviews from './pages/TeamReviews'
-import AdminUsers from './pages/AdminUsers'
-import ProtectedRoute from './components/ProtectedRoute'
-import AdminBookings from './pages/AdminBookings'
+import Home from './pages/Home';
+import Login from './pages/Login';
+import Signup from './pages/Signup';
+import AdminLogin from './pages/AdminLogin';
+import AdminDashboard from './pages/AdminDashboard';
+import TeamVerification from './pages/TeamVerification';
+import ExploreTeams from './pages/ExploreTeams';
+import TeamProfile from './pages/TeamProfile';
+import ClientDashboard from './pages/ClientDashboard';
+import MyBookings from './pages/MyBookings';
+import FavouriteTeams from './pages/FavouriteTeams';
+import { FavouriteProvider } from './context/FavouriteContext';
+import MyProfile from './pages/MyProfile';
+import TeamDashboard from './pages/TeamDashboard';
+import TeamBusinessProfile from './pages/TeamBusinessProfile';
+import TeamServices from './pages/TeamServices';
+import TeamGallery from './pages/TeamGallery';
+import TeamBookings from './pages/TeamBookings';
+import TeamReviews from './pages/TeamReviews';
+import AdminUsers from './pages/AdminUsers';
+import ProtectedRoute from './components/ProtectedRoute';
+import AdminBookings from './pages/AdminBookings';
 
 function App() {
   return (
@@ -39,43 +37,43 @@ function App() {
           <Route path="/team/:id" element={<TeamProfile />} />
 
           {/* Admin Pages */}
-<Route path="/admin/login" element={<AdminLogin />} />
+          <Route path="/admin/login" element={<AdminLogin />} />
 
-<Route
-  path="/admin/dashboard"
-  element={
-    <ProtectedRoute allowedRole="admin">
-      <AdminDashboard />
-    </ProtectedRoute>
-  }
-/>
+          <Route
+            path="/admin/dashboard"
+            element={
+              <ProtectedRoute allowedRole="admin">
+                <AdminDashboard />
+              </ProtectedRoute>
+            }
+          />
 
-<Route
-  path="/admin/verifications"
-  element={
-    <ProtectedRoute allowedRole="admin">
-      <TeamVerification />
-    </ProtectedRoute>
-  }
-/>
+          <Route
+            path="/admin/verifications"
+            element={
+              <ProtectedRoute allowedRole="admin">
+                <TeamVerification />
+              </ProtectedRoute>
+            }
+          />
 
-<Route
-  path="/admin/users"
-  element={
-    <ProtectedRoute allowedRole="admin">
-      <AdminUsers />
-    </ProtectedRoute>
-  }
-/>
+          <Route
+            path="/admin/users"
+            element={
+              <ProtectedRoute allowedRole="admin">
+                <AdminUsers />
+              </ProtectedRoute>
+            }
+          />
 
-<Route
-  path="/admin/bookings"
-  element={
-    <ProtectedRoute allowedRole="admin">
-      <AdminBookings />
-    </ProtectedRoute>
-  }
-/>
+          <Route
+            path="/admin/bookings"
+            element={
+              <ProtectedRoute allowedRole="admin">
+                <AdminBookings />
+              </ProtectedRoute>
+            }
+          />
 
           {/* Client Pages */}
           <Route
@@ -86,6 +84,7 @@ function App() {
               </ProtectedRoute>
             }
           />
+
           <Route
             path="/my-bookings"
             element={
@@ -94,6 +93,7 @@ function App() {
               </ProtectedRoute>
             }
           />
+
           <Route
             path="/favourite-teams"
             element={
@@ -102,14 +102,7 @@ function App() {
               </ProtectedRoute>
             }
           />
-          <Route
-            path="/messages"
-            element={
-              <ProtectedRoute allowedRole="client">
-                <Messages />
-              </ProtectedRoute>
-            }
-          />
+
           <Route
             path="/my-profile"
             element={
@@ -128,6 +121,7 @@ function App() {
               </ProtectedRoute>
             }
           />
+
           <Route
             path="/team-profile"
             element={
@@ -136,6 +130,7 @@ function App() {
               </ProtectedRoute>
             }
           />
+
           <Route
             path="/team-services"
             element={
@@ -144,6 +139,7 @@ function App() {
               </ProtectedRoute>
             }
           />
+
           <Route
             path="/team-gallery"
             element={
@@ -152,6 +148,7 @@ function App() {
               </ProtectedRoute>
             }
           />
+
           <Route
             path="/team-bookings"
             element={
@@ -160,14 +157,7 @@ function App() {
               </ProtectedRoute>
             }
           />
-          <Route
-            path="/team-messages"
-            element={
-              <ProtectedRoute allowedRole="team">
-                <TeamMessages />
-              </ProtectedRoute>
-            }
-          />
+
           <Route
             path="/team-reviews"
             element={
@@ -179,7 +169,7 @@ function App() {
         </Routes>
       </BrowserRouter>
     </FavouriteProvider>
-  )
+  );
 }
 
-export default App
+export default App;

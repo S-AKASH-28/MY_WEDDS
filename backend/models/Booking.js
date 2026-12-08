@@ -9,9 +9,16 @@ const bookingSchema = new mongoose.Schema(
       required: true
     },
 
+    // New bookings use the real MongoDB team account ID.
+    teamUserId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User'
+    },
+
+    // Kept for compatibility with older bookings.
     teamId: {
       type: Number,
-      required: true
+      default: null
     },
 
     teamName: {
