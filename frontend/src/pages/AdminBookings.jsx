@@ -76,23 +76,25 @@ const handleLogout = () => {
 
         <p className="sidebar-label">MAIN MENU</p>
 
-        <nav className="sidebar-nav">
-          <Link to="/admin/dashboard" className="sidebar-link">
-            <span>▦</span> Overview
-          </Link>
+       
+<nav className="sidebar-nav">
+  <Link to="/admin/dashboard" className="sidebar-link">
+    <span>▦</span> Overview
+  </Link>
 
-          <Link to="/admin/verifications" className="sidebar-link">
-            <span>✓</span> Team Verification
-          </Link>
+  <Link to="/admin/verifications" className="sidebar-link">
+    <span>✓</span> Team Verification
+  </Link>
 
-          <Link to="/admin/users" className="sidebar-link">
-            <span>♙</span> User Management
-          </Link>
+  <Link to="/admin/users" className="sidebar-link">
+    <span>♧</span> Event Teams / Clients
+  </Link>
 
-          <Link to="/admin/bookings" className="sidebar-link active">
-            <span>▤</span> Bookings
-          </Link>
-        </nav>
+  <Link to="/admin/bookings" className="sidebar-link active">
+    <span>▣</span> Bookings
+  </Link>
+</nav>
+
 
         <div className="sidebar-bottom">
           <p>ADMINISTRATOR</p>

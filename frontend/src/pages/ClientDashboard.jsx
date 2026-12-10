@@ -19,23 +19,29 @@ function ClientDashboard() {
     navigate('/login');
   };
 
+  // Fetch logged-in user's details
   useEffect(() => {
-    apiRequest('/users/me')
-      .then(data => {
+    const loadUser = async () => {
+      try {
+        const data = await apiRequest('/users/me');
         setUser(data.user);
-      })
-      .catch(error => {
+      } catch (error) {
         console.error('Failed to load user:', error.message);
-      });
+      }
+    };
+
+    loadUser();
   }, []);
 
+  // Fetch bookings belonging to the logged-in client
   useEffect(() => {
-    const loadBookings = () => {
-      const savedRequests = JSON.parse(
-        localStorage.getItem('myWeddsBookingRequests') || '[]'
-      );
-
-      setBookings(savedRequests);
+    const loadBookings = async () => {
+      try {
+        const data = await apiRequest('/bookings/my-bookings');
+        setBookings(data.bookings || []);
+      } catch (error) {
+        console.error('Failed to load bookings:', error.message);
+      }
     };
 
     loadBookings();
@@ -55,6 +61,7 @@ function ClientDashboard() {
 
   return (
     <div className="client-dashboard">
+
       <aside className="client-sidebar">
         <h2 className="client-logo">MY <span>WEDDS</span></h2>
 
@@ -92,21 +99,26 @@ function ClientDashboard() {
       </aside>
 
       <main className="client-main">
+
         <header className="client-topbar">
           <div>
             <p>Welcome back,</p>
-            <h2>{user ? user.name : '...'}!</h2>
+            <h2>{user ? user.name : 'Loading'}!</h2>
           </div>
 
           <div className="client-avatar">
-            {user ? user.name.charAt(0).toUpperCase() : 'A'}
+            {user?.name
+              ? user.name.charAt(0).toUpperCase()
+              : 'A'}
           </div>
         </header>
 
         <section className="client-welcome">
           <div>
             <p>YOUR CELEBRATION STARTS HERE</p>
+
             <h1>Let's make your special day beautiful.</h1>
+
             <span>
               Find the right people to bring your dream event to life.
             </span>
@@ -118,6 +130,7 @@ function ClientDashboard() {
         </section>
 
         <section className="client-stats">
+
           <div className="client-stat-card">
             <p>Total Bookings</p>
             <h2>{totalBookings.toString().padStart(2, '0')}</h2>
@@ -132,25 +145,37 @@ function ClientDashboard() {
             <p>Favourite Teams</p>
             <h2>{favourites.length.toString().padStart(2, '0')}</h2>
           </div>
+
         </section>
 
         <section className="client-bookings">
+
           <div className="client-section-heading">
             <h2>Recent Bookings</h2>
             <Link to="/my-bookings">View All</Link>
           </div>
 
           <div className="booking-placeholder">
+
             {bookings.length > 0 ? (
               bookings.slice(-3).reverse().map(booking => (
-                <div className="recent-booking-item" key={booking.id}>
+                <div
+                  className="recent-booking-item"
+                  key={booking._id}
+                >
                   <div>
                     <h3>{booking.teamName}</h3>
-                    <p>{booking.eventType} · {booking.eventDate}</p>
+                    <p>
+                      {booking.eventType} · {booking.eventDate}
+                    </p>
                   </div>
 
-                  <span className={`booking-status ${booking.status.toLowerCase()}`}>
-                    {booking.status === 'Accepted' ? 'Confirmed' : booking.status}
+                  <span
+                    className={`booking-status ${booking.status.toLowerCase()}`}
+                  >
+                    {booking.status === 'Accepted'
+                      ? 'Confirmed'
+                      : booking.status}
                   </span>
                 </div>
               ))
@@ -158,11 +183,15 @@ function ClientDashboard() {
               <>
                 <h3>Your event journey starts here.</h3>
                 <p>Your recent booking requests will appear here.</p>
-                <Link to="/explore-teams">Find an Event Team</Link>
+                <Link to="/explore-teams">
+                  Find an Event Team
+                </Link>
               </>
             )}
+
           </div>
         </section>
+
       </main>
     </div>
   );

@@ -4,6 +4,7 @@ const router = express.Router();
 const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
+const mongoose = require('mongoose');
 
 const User = require('../models/User');
 const uploadDirectory = path.join(__dirname, '..', 'uploads');
@@ -66,6 +67,66 @@ router.get('/public-teams', async (req, res) => {
   }
 });
 
+// Get logged-in client's favourite teams
+router.get('/favourites', protect, authorize('client'), async (req, res) => {
+  try {
+    const user = await User.findById(req.user._id)
+      .populate({
+        path: 'favourites',
+        match: {
+          role: 'team',
+          accountStatus: 'active',
+          verificationStatus: 'verified'
+        },
+        select: 'name teamName phone businessLocation category startingPrice description gallery'
+      });
+
+    res.json({ favourites: user.favourites });
+  } catch (error) {
+    res.status(500).json({ message: 'Failed to fetch favourites' });
+  }
+});
+
+// Add a team to favourites
+router.post('/favourites/:teamId', protect, authorize('client'), async (req, res) => {
+  try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.teamId)) {
+      return res.status(400).json({ message: 'Invalid team ID' });
+    }
+
+    const team = await User.findOne({
+      _id: req.params.teamId,
+      role: 'team',
+      accountStatus: 'active',
+      verificationStatus: 'verified'
+    });
+
+    if (!team) {
+      return res.status(404).json({ message: 'Team not found' });
+    }
+
+    await User.findByIdAndUpdate(req.user._id, {
+      $addToSet: { favourites: team._id }
+    });
+
+    res.json({ message: 'Team added to favourites' });
+  } catch (error) {
+    res.status(500).json({ message: 'Failed to add favourite' });
+  }
+});
+
+// Remove a team from favourites
+router.delete('/favourites/:teamId', protect, authorize('client'), async (req, res) => {
+  try {
+    await User.findByIdAndUpdate(req.user._id, {
+      $pull: { favourites: req.params.teamId }
+    });
+
+    res.json({ message: 'Team removed from favourites' });
+  } catch (error) {
+    res.status(500).json({ message: 'Failed to remove favourite' });
+  }
+});
 
 // Get logged-in team's business profile
 router.get('/business-profile', protect, authorize('team'), async (req, res) => {

@@ -70,6 +70,8 @@ router.post('/', protect, authorize('client'), async (req, res) => {
       });
     }
 
+    console.error('Review submission error:', error);
+
     res.status(500).json({
       message: 'Failed to submit review.'
     });
@@ -87,8 +89,37 @@ router.get('/team-reviews', protect, authorize('team'), async (req, res) => {
 
     res.json(reviews);
   } catch (error) {
+    console.error('Team reviews error:', error);
+
     res.status(500).json({
       message: 'Failed to fetch reviews.'
+    });
+  }
+});
+
+// Get reviews of a particular team (Client only)
+router.get('/public/:teamId', protect, authorize('client'), async (req, res) => {
+  try {
+    const { teamId } = req.params;
+
+    if (!mongoose.isValidObjectId(teamId)) {
+      return res.status(400).json({
+        message: 'Invalid team ID.'
+      });
+    }
+
+    const reviews = await Review.find({
+      teamUserId: teamId
+    })
+      .populate('clientId', 'name')
+      .sort({ createdAt: -1 });
+
+    res.json(reviews);
+  } catch (error) {
+    console.error('Public reviews error:', error);
+
+    res.status(500).json({
+      message: 'Failed to fetch team reviews.'
     });
   }
 });
@@ -102,6 +133,8 @@ router.get('/my-reviews', protect, authorize('client'), async (req, res) => {
 
     res.json(reviews);
   } catch (error) {
+    console.error('My reviews error:', error);
+
     res.status(500).json({
       message: 'Failed to fetch your reviews.'
     });

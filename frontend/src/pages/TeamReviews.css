@@ -277,3 +277,23 @@
     margin-left: auto;
   }
 }
+
+.team-reviews-main > a:last-child {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 35px;
+  padding: 12px 24px;
+  background: #a98276;
+  color: #fff;
+  text-decoration: none;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.team-reviews-main > a:last-child:hover {
+  background: #8f6d63;
+  transform: translateY(-2px);
+}

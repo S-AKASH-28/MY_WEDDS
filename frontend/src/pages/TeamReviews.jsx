@@ -1,49 +1,45 @@
+
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { apiRequest } from '../utils/api';
 import './TeamReviews.css';
 
 function TeamReviews() {
-  const reviews = [
-    {
-      id: 1,
-      client: 'Anjali Menon',
-      rating: 5,
-      date: '20 November 2026',
-      event: 'Wedding Decoration',
-      comment: 'Beautiful decorations and excellent arrangements. The team understood exactly what we wanted.'
-    },
-    {
-      id: 2,
-      client: 'Rahul Nair',
-      rating: 4,
-      date: '15 November 2026',
-      event: 'Engagement Decoration',
-      comment: 'Very good service and friendly staff. Everything was arranged on time.'
-    },
-    {
-      id: 3,
-      client: 'Sneha Thomas',
-      rating: 5,
-      date: '10 November 2026',
-      event: 'Reception Planning',
-      comment: 'Amazing experience! The stage decoration was beautiful and our guests loved it.'
-    },
-    {
-      id: 4,
-      client: 'Arjun Kumar',
-      rating: 4,
-      date: '5 November 2026',
-      event: 'Birthday Decoration',
-      comment: 'Good work and professional team. Would definitely recommend them.'
-    }
-  ];
+  const [reviews, setReviews] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
-  const averageRating = (
-    reviews.reduce((total, review) => total + review.rating, 0) /
-    reviews.length
-  ).toFixed(1);
+  useEffect(() => {
+    const loadReviews = async () => {
+      try {
+        const data = await apiRequest('/reviews/team-reviews');
+        setReviews(Array.isArray(data) ? data : []);
+      } catch (err) {
+        setError(err.message || 'Failed to load reviews.');
+      } finally {
+        setLoading(false);
+      }
+    };
 
-  const getRatingCount = (rating) =>
+    loadReviews();
+  }, []);
+
+  const averageRating = reviews.length
+    ? (
+        reviews.reduce((total, review) => total + review.rating, 0) /
+        reviews.length
+      ).toFixed(1)
+    : '0.0';
+
+  const getRatingCount = rating =>
     reviews.filter(review => review.rating === rating).length;
+
+  const formatDate = date =>
+    new Date(date).toLocaleDateString('en-IN', {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric'
+    });
 
   return (
     <div className="team-reviews-page">
@@ -54,7 +50,6 @@ function TeamReviews() {
         <div>
           <Link to="/team-dashboard">Dashboard</Link>
           <Link to="/team-bookings">Bookings</Link>
-          <Link to="/team-messages">Messages</Link>
         </div>
       </nav>
 
@@ -66,82 +61,104 @@ function TeamReviews() {
           <span>See what clients say about your team's work.</span>
         </div>
 
-        <section className="reviews-summary">
+        {loading ? (
+          <p>Loading reviews...</p>
+        ) : error ? (
+          <p>{error}</p>
+        ) : (
+          <>
+            <section className="reviews-summary">
 
-          <div className="overall-rating">
-            <h2>{averageRating}</h2>
+              <div className="overall-rating">
+                <h2>{averageRating}</h2>
 
-            <div className="rating-stars">★★★★★</div>
-
-            <p>Based on {reviews.length} reviews</p>
-          </div>
-
-          <div className="rating-breakdown">
-
-            {[5, 4, 3, 2, 1].map(rating => (
-              <div className="rating-row" key={rating}>
-
-                <span>{rating} star</span>
-
-                <div className="rating-bar">
-                  <div
-                    className="rating-bar-fill"
-                    style={{
-                      width: `${(getRatingCount(rating) / reviews.length) * 100}%`
-                    }}
-                  />
+                <div className="rating-stars">
+                  {reviews.length ? '★★★★★' : '☆☆☆☆☆'}
                 </div>
 
-                <span>{getRatingCount(rating)}</span>
+                <p>Based on {reviews.length} reviews</p>
+              </div>
+
+              <div className="rating-breakdown">
+
+                {[5, 4, 3, 2, 1].map(rating => (
+                  <div className="rating-row" key={rating}>
+                    <span>{rating} star</span>
+
+                    <div className="rating-bar">
+                      <div
+                        className="rating-bar-fill"
+                        style={{
+                          width: reviews.length
+                            ? `${(getRatingCount(rating) / reviews.length) * 100}%`
+                            : '0%'
+                        }}
+                      />
+                    </div>
+
+                    <span>{getRatingCount(rating)}</span>
+                  </div>
+                ))}
 
               </div>
-            ))}
 
-          </div>
+            </section>
 
-        </section>
+            <section className="reviews-list-section">
 
-        <section className="reviews-list-section">
+              <h2>Client Reviews</h2>
 
-          <h2>Client Reviews</h2>
+              {reviews.length === 0 ? (
+                <p>No reviews received yet.</p>
+              ) : (
+                <div className="team-reviews-list">
 
-          <div className="team-reviews-list">
+                  {reviews.map(review => {
+                    const clientName = review.clientId?.name || 'Client';
 
-            {reviews.map(review => (
-              <article className="team-review-card" key={review.id}>
+                    return (
+                      <article
+                        className="team-review-card"
+                        key={review._id}
+                      >
 
-                <div className="review-card-top">
+                        <div className="review-card-top">
 
-                  <div className="review-client-avatar">
-                    {review.client.charAt(0)}
-                  </div>
+                          <div className="review-client-avatar">
+                            {clientName.charAt(0).toUpperCase()}
+                          </div>
 
-                  <div className="review-client-info">
-                    <h3>{review.client}</h3>
-                    <span>{review.date}</span>
-                  </div>
+                          <div className="review-client-info">
+                            <h3>{clientName}</h3>
+                            <span>{formatDate(review.createdAt)}</span>
+                          </div>
 
-                  <div className="review-rating">
-                    {'★'.repeat(review.rating)}
-                    <span>{review.rating}.0</span>
-                  </div>
+                          <div className="review-rating">
+                            {'★'.repeat(review.rating)}
+                            {'☆'.repeat(5 - review.rating)}
+                            <span>{review.rating}.0</span>
+                          </div>
+
+                        </div>
+
+                        <span className="review-event">
+                          Client Review
+                        </span>
+
+                        <p className="review-comment">
+                          {review.comment}
+                        </p>
+
+                      </article>
+                    );
+                  })}
 
                 </div>
+              )}
 
-                <span className="review-event">
-                  {review.event}
-                </span>
-
-                <p className="review-comment">
-                  {review.comment}
-                </p>
-
-              </article>
-            ))}
-
-          </div>
-
-        </section>
+            </section>
+          </>
+        )}
 
       </main>
     </div>

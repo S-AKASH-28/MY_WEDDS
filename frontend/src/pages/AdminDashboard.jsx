@@ -78,35 +78,29 @@ function AdminDashboard() {
 
         <p className="sidebar-label">MAIN MENU</p>
 
-        <nav className="sidebar-nav">
-          <a href="#overview" className="sidebar-link active">
-            <span>▦</span> Overview
-          </a>
+       
+<nav className="sidebar-nav">
+  <Link to="/admin/dashboard" className="sidebar-link">
+    <span>▦</span> Overview
+  </Link>
 
-          <Link to="/admin/verifications" className="sidebar-link">
-            <span>✓</span> Team Verification
-          </Link>
+  <Link to="/admin/verifications" className="sidebar-link">
+    <span>✓</span> Team Verification
+  </Link>
 
-          <a href="#teams" className="sidebar-link">
-            <span>♧</span> Event Teams
-          </a>
+  <Link to="/admin/users" className="sidebar-link">
+    <span>♧</span> Event Teams
+  </Link>
 
-          <a href="#clients" className="sidebar-link">
-            <span>♙</span> Clients
-          </a>
+  <Link to="/admin/users" className="sidebar-link">
+    <span>♙</span> Clients
+  </Link>
 
-          <a href="#bookings" className="sidebar-link">
-            <span>▣</span> Bookings
-          </a>
+  <Link to="/admin/bookings" className="sidebar-link">
+    <span>▣</span> Bookings
+  </Link>
+</nav>
 
-          <a href="#reviews" className="sidebar-link">
-            <span>☆</span> Reviews
-          </a>
-
-          <a href="#reports" className="sidebar-link">
-            <span>⚑</span> Reports
-          </a>
-        </nav>
 
         <div className="sidebar-bottom">
           <p>ADMINISTRATOR</p>

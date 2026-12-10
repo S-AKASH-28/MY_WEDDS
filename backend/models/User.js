@@ -32,6 +32,12 @@ const userSchema = new mongoose.Schema(
       type: String,
       default: ''
     },
+    favourites: [
+  {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'User'
+  }
+],
 
     teamName: {
       type: String,

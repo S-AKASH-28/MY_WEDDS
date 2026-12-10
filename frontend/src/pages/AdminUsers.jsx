@@ -1,23 +1,39 @@
 
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { apiRequest } from '../utils/api';
 import './AdminUsers.css';
 
 function AdminUsers() {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
 
-const handleLogout = () => {
-  localStorage.removeItem('myWeddsToken');
-  localStorage.removeItem('myWeddsUser');
-  navigate('/admin/login');
-};
-  const [activeTab, setActiveTab] = useState('teams');
+  const initialTab = searchParams.get('tab') === 'clients'
+    ? 'clients'
+    : 'teams';
+
+  const [activeTab, setActiveTab] = useState(initialTab);
   const [searchTerm, setSearchTerm] = useState('');
   const [teams, setTeams] = useState([]);
   const [clients, setClients] = useState([]);
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState('');
+
+  const handleLogout = () => {
+    localStorage.removeItem('myWeddsToken');
+    localStorage.removeItem('myWeddsUser');
+    navigate('/admin/login');
+  };
+
+  useEffect(() => {
+    const tab = searchParams.get('tab') === 'clients'
+      ? 'clients'
+      : 'teams';
+
+    setActiveTab(tab);
+    setSearchTerm('');
+    setMessage('');
+  }, [searchParams]);
 
   const loadUsers = async () => {
     setLoading(true);
@@ -42,16 +58,28 @@ const handleLogout = () => {
     loadUsers();
   }, []);
 
+  const changeTab = tab => {
+    setSearchParams({ tab });
+  };
+
   const currentUsers = activeTab === 'teams' ? teams : clients;
 
-  const filteredUsers = currentUsers.filter(user =>
-    (activeTab === 'teams' ? user.teamName || user.name : user.name)
-      .toLowerCase().includes(searchTerm.toLowerCase()) ||
-    user.email.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  const filteredUsers = currentUsers.filter(user => {
+    const name = (
+      activeTab === 'teams'
+        ? user.teamName || user.name
+        : user.name
+    ).toLowerCase();
 
-  const toggleAccountStatus = async (user) => {
+    const email = (user.email || '').toLowerCase();
+    const search = searchTerm.toLowerCase();
+
+    return name.includes(search) || email.includes(search);
+  });
+
+  const toggleAccountStatus = async user => {
     const currentStatus = user.accountStatus || 'active';
+
     const newStatus = currentStatus === 'active'
       ? (activeTab === 'teams' ? 'suspended' : 'inactive')
       : 'active';
@@ -89,7 +117,9 @@ const handleLogout = () => {
   };
 
   const formatStatus = status =>
-    status ? status.charAt(0).toUpperCase() + status.slice(1) : 'Active';
+    status
+      ? status.charAt(0).toUpperCase() + status.slice(1)
+      : 'Active';
 
   return (
     <div className="admin-dashboard">
@@ -109,28 +139,45 @@ const handleLogout = () => {
             <span>✓</span> Team Verification
           </Link>
 
-          <Link to="/admin/users" className="sidebar-link active">
-            <span>♙</span> User Management
+          <Link
+            to="/admin/users?tab=teams"
+            className={`sidebar-link ${activeTab === 'teams' ? 'active' : ''}`}
+          >
+            <span>♧</span> Event Teams
+          </Link>
+
+          <Link
+            to="/admin/users?tab=clients"
+            className={`sidebar-link ${activeTab === 'clients' ? 'active' : ''}`}
+          >
+            <span>♙</span> Clients
+          </Link>
+
+          <Link to="/admin/bookings" className="sidebar-link">
+            <span>▣</span> Bookings
           </Link>
         </nav>
 
         <div className="sidebar-bottom">
           <p>ADMINISTRATOR</p>
           <strong>MY WEDDS Admin</strong>
+
           <button
-  type="button"
-  className="admin-logout-btn"
-  onClick={handleLogout}
->
-  Sign out
-</button>
+            type="button"
+            className="admin-logout-btn"
+            onClick={handleLogout}
+          >
+            Sign out
+          </button>
         </div>
       </aside>
 
       <main className="admin-main">
         <header className="admin-topbar">
           <div>
-            <p className="admin-breadcrumb">MY WEDDS / USERS</p>
+            <p className="admin-breadcrumb">
+              MY WEDDS / USERS / {activeTab.toUpperCase()}
+            </p>
             <h1>User Management</h1>
           </div>
         </header>
@@ -147,22 +194,14 @@ const handleLogout = () => {
           <div className="user-tabs">
             <button
               className={activeTab === 'teams' ? 'active' : ''}
-              onClick={() => {
-                setActiveTab('teams');
-                setSearchTerm('');
-                setMessage('');
-              }}
+              onClick={() => changeTab('teams')}
             >
               Event Teams
             </button>
 
             <button
               className={activeTab === 'clients' ? 'active' : ''}
-              onClick={() => {
-                setActiveTab('clients');
-                setSearchTerm('');
-                setMessage('');
-              }}
+              onClick={() => changeTab('clients')}
             >
               Clients
             </button>
@@ -190,39 +229,43 @@ const handleLogout = () => {
 
             {loading ? (
               <p className="no-users-found">Loading users...</p>
-            ) : filteredUsers.map(user => {
-              const accountStatus = user.accountStatus || 'active';
-              const verificationStatus = user.verificationStatus || 'pending';
+            ) : (
+              filteredUsers.map(user => {
+                const accountStatus = user.accountStatus || 'active';
+                const verificationStatus = user.verificationStatus || 'pending';
 
-              return (
-                <div className="user-table-row" key={user._id}>
-                  <strong>
-                    {activeTab === 'teams' ? user.teamName || user.name : user.name}
-                  </strong>
+                return (
+                  <div className="user-table-row" key={user._id}>
+                    <strong>
+                      {activeTab === 'teams'
+                        ? user.teamName || user.name
+                        : user.name}
+                    </strong>
 
-                  <span>{user.email}</span>
+                    <span>{user.email}</span>
 
-                  {activeTab === 'teams' && (
-                    <span className={`user-status ${verificationStatus}`}>
-                      {formatStatus(verificationStatus)}
+                    {activeTab === 'teams' && (
+                      <span className={`user-status ${verificationStatus}`}>
+                        {formatStatus(verificationStatus)}
+                      </span>
+                    )}
+
+                    <span className={`user-status ${accountStatus}`}>
+                      {formatStatus(accountStatus)}
                     </span>
-                  )}
 
-                  <span className={`user-status ${accountStatus}`}>
-                    {formatStatus(accountStatus)}
-                  </span>
-
-                  <button
-                    className="user-action-btn"
-                    onClick={() => toggleAccountStatus(user)}
-                  >
-                    {accountStatus === 'active'
-                      ? 'Suspend'
-                      : 'Reactivate'}
-                  </button>
-                </div>
-              );
-            })}
+                    <button
+                      className="user-action-btn"
+                      onClick={() => toggleAccountStatus(user)}
+                    >
+                      {accountStatus === 'active'
+                        ? 'Suspend'
+                        : 'Reactivate'}
+                    </button>
+                  </div>
+                );
+              })
+            )}
 
             {!loading && filteredUsers.length === 0 && (
               <p className="no-users-found">No users found.</p>

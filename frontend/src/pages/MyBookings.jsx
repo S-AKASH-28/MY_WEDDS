@@ -2,6 +2,7 @@
 import { Link } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import { apiRequest } from '../utils/api';
+import './MyBookings.css';
 
 function MyBookings() {
   const [bookings, setBookings] = useState([]);
@@ -103,7 +104,6 @@ function MyBookings() {
         ...current,
         [bookingId]: ''
       }));
-
     } catch (err) {
       alert(err.message);
     }
@@ -152,7 +152,6 @@ function MyBookings() {
         </div>
 
         <section className="bookings-list">
-
           <h2>All Bookings</h2>
 
           {loading && <p>Loading your bookings...</p>}
@@ -164,7 +163,6 @@ function MyBookings() {
           )}
 
           {!loading && !error && bookings.map(booking => (
-
             <div className="booking-card" key={booking.id}>
 
               <div className="booking-info">
@@ -184,7 +182,8 @@ function MyBookings() {
 
               {['Pending', 'Confirmed'].includes(booking.status) && (
                 <button
-                  className="cancel-booking-btn"
+                  type="button"
+                  className="booking-cancel-action"
                   onClick={() => cancelBooking(booking.id)}
                 >
                   Cancel Booking
@@ -241,7 +240,8 @@ function MyBookings() {
                       />
 
                       <button
-                        className="cancel-booking-btn"
+                        type="button"
+                        className="submit-review-btn"
                         onClick={() => submitReview(booking.id)}
                       >
                         Submit Review
@@ -253,9 +253,7 @@ function MyBookings() {
               )}
 
             </div>
-
           ))}
-
         </section>
 
         {reviewMessage && <p>{reviewMessage}</p>}
